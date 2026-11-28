@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup start make_migrations migrate shell compile_requirements test test-debug
+.PHONY: help setup start make_migrations migrate shell compile_requirements test attach-api
 
 help: ## Show all available commands
 	@echo =================
