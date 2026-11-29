@@ -30,6 +30,20 @@ class DjangoProjectRepository(ProjectRepository):
         return DjangoProjectRepository._to_entity(model=project)
 
     @staticmethod
+    def create(project: entities.Project) -> entities.Project:  # type: ignore
+        """create project"""
+
+        model = models.Project.objects.create(
+            name=project.name,
+            description=project.description,
+            status=project.status.value,
+            created_at=project.created_at,
+            deadline=project.deadline,
+        )
+
+        return DjangoProjectRepository._to_entity(model=model)
+
+    @staticmethod
     def _to_entity(model: models.Project) -> entities.Project:
         """Parse orm-like object to domain entity"""
 

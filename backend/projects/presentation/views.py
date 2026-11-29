@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
 
 from django.http import HttpResponse
 from django.utils.http import content_disposition_header
+from django.utils.dateparse import parse_datetime
 from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -13,14 +14,53 @@ from projects.application.use_cases import (
     delete_attachment,
     download_attachment,
     upload_attachment,
+    create_project,
 )
 from projects.domain.value_objects import MAX_ATTACHMENT_FILE_SIZE_BYTES
+from projects.domain.exceptions import InvalidProjectDeadlineException
 from projects.infrastructure.repositories import (
     DjangoProjectAttachmentRepository,
     DjangoProjectRepository,
 )
 
 LOGGER = logging.getLogger("projects")
+
+
+class ProjectGeneralView(APIView):
+    def post(
+        self,
+        request: Request,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Response:
+        """Create a new project."""
+        command = create_project.Command(
+            name=request.data.get("name"),
+            description=request.data.get("description"),
+            deadline=parse_datetime(request.data.get("deadline")),
+        )
+        use_case = create_project.UseCase(
+            projects=DjangoProjectRepository,
+        )
+
+        try:
+            result = use_case.execute(command)
+        except InvalidProjectDeadlineException:
+            return self.bad_request(
+                "Project deadline must be later than the current date and time."
+            )
+
+        return Response(
+            {
+                "id": str(result.id),
+                "name": result.name,
+                "description": result.description,
+                "status": result.status.value,
+                "created_at": result.created_at.isoformat(),
+                "deadline": result.deadline.isoformat() if result.deadline else None,
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class ProjectAttachmentGeneralView(APIView):
