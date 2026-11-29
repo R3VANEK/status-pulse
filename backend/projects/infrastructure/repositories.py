@@ -17,7 +17,7 @@ class DjangoProjectRepository(ProjectRepository):
     def get(actor_id: UUID, project_id: UUID) -> entities.Project | None:  # type: ignore
         """get project within actor scope"""
 
-        projects = models.Project.objects.filter(id=project_id)
+        projects = models.Project.objects.filter(id=project_id, members__user_id=actor_id)
 
         if projects is None or len(projects) <= 0:
             return None

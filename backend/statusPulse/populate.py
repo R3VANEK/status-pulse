@@ -21,6 +21,7 @@ from django.contrib.auth.models import Group, Permission  # noqa: E402
 from django.db import transaction
 from projects.infrastructure.factories import ProjectMembershipFactory
 from accounts.infrastructure.factories import UserFactory
+from shared.presentation.permissions.helpers import populate_permissions
 
 NO_ATTACHMENT_PER_PROJECT = (0, 4)
 NO_USERS_PER_PROJECT = (1, 4)
@@ -55,31 +56,10 @@ def populate_s3() -> None:
 def populate_users() -> None:
     print("----------------------------------------------------------")
 
-    student_group = Group.objects.create(name="Student")
-    student_permissions = Permission.objects.filter(
-        name__in=[
-            "Can add project attachment",
-            "Can delete project attachment",
-            "Can view project attachment",
-            "Can view project",
-        ]
-    )
-    student_group.permissions.add(*student_permissions)
-
-    supervisor_group = Group.objects.create(name="Supervisor")
-    supervisor_permissions = Permission.objects.filter(
-        name__in=[
-            "Can add new person to the project",
-            "Can delete project",
-            "Can change project",
-            "Can add project attachment",
-            "Can view project",
-        ]
-    )
-    supervisor_group.permissions.add(*supervisor_permissions)
+    student_group = Group.objects.get(name="Student")
+    supervisor_group = Group.objects.get(name="Supervisor")
 
     no_created_users = 0
-
 
     memberships = []
 
@@ -89,31 +69,29 @@ def populate_users() -> None:
 
         no_users = random.randint(*NO_USERS_PER_PROJECT)
         for i in range(no_users):
-                user = UserFactory()
+            user = UserFactory()
 
-                group = (
-                    supervisor_group
-                    if i == 0
-                    else random.choice([student_group, supervisor_group])
+            group = (
+                supervisor_group
+                if i == 0
+                else random.choice([student_group, supervisor_group])
+            )
+
+            user.groups.add(group)
+
+            memberships.append(
+                ProjectMembership(
+                    user=user,
+                    project=project,
+                    group=group,
                 )
-
-                user.groups.add(group)
-
-                memberships.append(
-                    ProjectMembership(
-                        user=user,
-                        project=project,
-                        group=group,
-                    )
-                )
+            )
 
     ProjectMembership.objects.bulk_create(memberships)
 
     no_created_users = len(memberships)
 
     print(f"Created groups and {no_created_users} users")
-
-
 
 
 def populate_db() -> None:
@@ -159,4 +137,5 @@ if __name__ == "__main__":
     with transaction.atomic():
         populate_s3()
         populate_db()
+        populate_permissions()
         populate_users()

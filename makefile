@@ -25,7 +25,7 @@ start: ## Restart and start Docker Compose services
 	docker compose up
 
 make_migrations: ## Generate Django database migrations
-	cd backend && ../venv/bin/python manage.py makemigrations
+	docker compose exec api python manage.py makemigrations --empty accounts
 
 migrate: ## Apply Django database migrations
 	docker compose exec api python manage.py migrate
