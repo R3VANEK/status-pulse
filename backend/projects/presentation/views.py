@@ -1,6 +1,6 @@
 import logging
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from django.http import HttpResponse
 from django.utils.http import content_disposition_header
@@ -19,15 +19,18 @@ from projects.infrastructure.repositories import (
     DjangoProjectAttachmentRepository,
     DjangoProjectRepository,
 )
+from shared.presentation.permissions.helpers import permission_required
+from shared.presentation.permissions.declarations import ProjectPermissions
 
 LOGGER = logging.getLogger("projects")
 
 
 class ProjectAttachmentGeneralView(APIView):
+    @permission_required(ProjectPermissions.ADD_PROJECT_ATTACHMENT)
     def post(
         self,
         request: Request,
-        project_uuid: UUID,
+        project_id: UUID,
         *args: Any,
         **kwargs: Any,
     ) -> Response:
@@ -50,7 +53,7 @@ class ProjectAttachmentGeneralView(APIView):
 
         command = upload_attachment.Command(
             actor_id=request.user.id,
-            project_id=project_uuid,
+            project_id=project_id,
             file_name=uploaded.name,
             content=content,
             content_type=uploaded.content_type or "application/octet-stream",
@@ -74,6 +77,7 @@ class ProjectAttachmentGeneralView(APIView):
 
 
 class ProjectAttachmentDetailView(APIView):
+    @permission_required(ProjectPermissions.VIEW_PROJECT_ATTACHMENT)
     def get(
         self,
         request: Request,
@@ -107,6 +111,7 @@ class ProjectAttachmentDetailView(APIView):
 
         return response
 
+    @permission_required(ProjectPermissions.DELETE_PROJECT_ATTACHMENT)
     def delete(
         self,
         request: Request,
@@ -118,7 +123,7 @@ class ProjectAttachmentDetailView(APIView):
         "delete project attachment"
 
         command = delete_attachment.Command(
-            actor_id=uuid4(),  # MOCK
+            actor_id=request.user.id,
             project_id=project_id,
             attachment_id=attachment_id,
         )

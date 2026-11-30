@@ -9,8 +9,10 @@ from shared.infrastructure.repositories import RepositoryExceptionWrapper
 class ProjectAttachmentRepository(ABC, metaclass=RepositoryExceptionWrapper):
     @staticmethod
     @abstractmethod
-    def get(project_id: UUID, attachment_id: UUID) -> ProjectAttachment | None:
-        """get attachment by project id and its id"""
+    def get(
+        actor_id: UUID, project_id: UUID, attachment_id: UUID
+    ) -> ProjectAttachment | None:
+        """get attachment by project id and its id within actor scope"""
 
     @staticmethod
     @abstractmethod

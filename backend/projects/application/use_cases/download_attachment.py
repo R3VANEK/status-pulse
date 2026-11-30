@@ -53,6 +53,7 @@ class UseCase(BaseUseCase):
             raise RuntimeError()
 
         stored_attachment = self._attachments.get(
+            actor_id=command.actor_id,
             project_id=command.project_id,
             attachment_id=attachment.id,
         )

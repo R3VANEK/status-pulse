@@ -3,7 +3,7 @@ from projects.presentation import views
 
 urlpatterns = [
     path(
-        "<uuid:project_uuid>/attachments",
+        "<uuid:project_id>/attachments",
         view=views.ProjectAttachmentGeneralView.as_view(),
         name="project-attachments-general",
     ),

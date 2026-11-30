@@ -7,6 +7,7 @@ from django.core.files.base import ContentFile
 from shared.domain.entities import File
 from projects.domain.enums import ProjectStatus
 from shared.infrastructure.repositories import (
+    RepositoryException,
     TooManyRecordsReturnedException,
 )
 from projects.application.interfaces import ProjectRepository
@@ -17,7 +18,9 @@ class DjangoProjectRepository(ProjectRepository):
     def get(actor_id: UUID, project_id: UUID) -> entities.Project | None:  # type: ignore
         """get project within actor scope"""
 
-        projects = models.Project.objects.filter(id=project_id)
+        projects = models.Project.objects.filter(
+            id=project_id, members__user_id=actor_id
+        )
 
         if projects is None or len(projects) <= 0:
             return None
@@ -56,12 +59,16 @@ class DjangoProjectRepository(ProjectRepository):
 
 class DjangoProjectAttachmentRepository(ProjectAttachmentRepository):
     @staticmethod
-    def get(project_id: UUID, attachment_id: UUID) -> entities.ProjectAttachment | None:  # type: ignore
-        """get attachment by project id and its id"""
+    def get(
+        actor_id: UUID, project_id: UUID, attachment_id: UUID
+    ) -> entities.ProjectAttachment | None:  # type: ignore
+        """get attachment by project id and its id within actor scope"""
 
         try:
             attachment = models.ProjectAttachment.objects.get(
-                id=attachment_id, project_id=project_id
+                id=attachment_id,
+                project_id=project_id,
+                project__members__user_id=actor_id,
             )
         except models.ProjectAttachment.DoesNotExist:
             return None
@@ -72,9 +79,10 @@ class DjangoProjectAttachmentRepository(ProjectAttachmentRepository):
     def delete(actor_id: UUID, project_id: UUID, attachment_id: UUID) -> int:  # type: ignore
         """delete attachment by its id and project id and return number of deleted rows"""
 
-        # TODO: complete here the query for check user in project
         attachments = models.ProjectAttachment.objects.filter(
-            id=attachment_id, project_id=project_id
+            id=attachment_id,
+            project_id=project_id,
+            project__members__user_id=actor_id,
         )
         for attachment in attachments:
             attachment.file.delete(save=False)
@@ -86,7 +94,14 @@ class DjangoProjectAttachmentRepository(ProjectAttachmentRepository):
     ) -> entities.ProjectAttachment:  # type: ignore
         """create attachment for a project"""
 
-        # TODO: complete here the query for check user in project
+        project_in_actor_scope = models.Project.objects.filter(
+            id=project_id, members__user_id=actor_id
+        ).exists()
+        if not project_in_actor_scope:
+            raise RepositoryException(
+                "Cannot create attachment: actor is not a member of the project"
+            )
+
         attachment = models.ProjectAttachment.objects.create(
             project_id=project_id,
             file_name=file.name,
