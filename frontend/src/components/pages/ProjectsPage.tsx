@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MOCK_PROJECTS, MOCK_PROJECTS_TOTAL } from "../../mocks/projects";
+import type { NewProjectInput } from "../../types/project";
 import { Button } from "../atoms/Button";
 import { SearchInput } from "../atoms/SearchInput";
 import { ProjectCard } from "../molecules/ProjectCard";
@@ -11,6 +12,11 @@ export function ProjectsPage() {
   const [isNewProjectOpen, setIsNewProjectOpen] = useState(false);
 
   const closeNewProject = () => setIsNewProjectOpen(false);
+
+  const handleCreateProject = (values: NewProjectInput) => {
+    console.log("Create project:", values);
+    closeNewProject();
+  };
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
@@ -56,7 +62,10 @@ export function ProjectsPage() {
         title="New project"
         description="Fill in the basic project information."
       >
-        <NewProjectForm onCancel={closeNewProject} onSubmit={closeNewProject} />
+        <NewProjectForm
+          onCancel={closeNewProject}
+          onSubmit={handleCreateProject}
+        />
       </Modal>
     </main>
   );

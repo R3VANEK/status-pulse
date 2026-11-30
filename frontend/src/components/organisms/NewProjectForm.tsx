@@ -1,6 +1,9 @@
 import { useId } from "react";
-import { MOCK_CURRENT_USER } from "../../mocks/users";
-import { PROJECT_STATUS_LABELS } from "../../types/project";
+import {
+  PROJECT_STATUS_LABELS,
+  type NewProjectInput,
+  type ProjectStatus,
+} from "../../types/project";
 import { Button } from "../atoms/Button";
 import { Select } from "../atoms/Select";
 import { TextArea } from "../atoms/TextArea";
@@ -9,7 +12,7 @@ import { FormField } from "../molecules/FormField";
 
 type NewProjectFormProps = {
   onCancel: () => void;
-  onSubmit: () => void;
+  onSubmit: (values: NewProjectInput) => void;
 };
 
 export function NewProjectForm({ onCancel, onSubmit }: NewProjectFormProps) {
@@ -19,7 +22,14 @@ export function NewProjectForm({ onCancel, onSubmit }: NewProjectFormProps) {
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        onSubmit();
+        const formData = new FormData(event.currentTarget);
+
+        onSubmit({
+          name: String(formData.get("name") ?? ""),
+          description: String(formData.get("description") ?? ""),
+          deadline: String(formData.get("deadline") ?? ""),
+          status: formData.get("status") as ProjectStatus,
+        });
       }}
     >
       <div className="flex flex-col gap-5 px-7 pt-7 pb-6">
@@ -41,8 +51,13 @@ export function NewProjectForm({ onCancel, onSubmit }: NewProjectFormProps) {
         </FormField>
 
         <div className="grid gap-5 sm:grid-cols-2 sm:gap-6">
-          <FormField label="Deadline" htmlFor={`${id}-deadline`}>
-            <TextInput id={`${id}-deadline`} name="deadline" type="date" />
+          <FormField label="Deadline" htmlFor={`${id}-deadline`} required>
+            <TextInput
+              id={`${id}-deadline`}
+              name="deadline"
+              type="date"
+              required
+            />
           </FormField>
           <FormField label="Status" htmlFor={`${id}-status`}>
             <Select id={`${id}-status`} name="status" defaultValue="planned">
@@ -55,24 +70,9 @@ export function NewProjectForm({ onCancel, onSubmit }: NewProjectFormProps) {
           </FormField>
         </div>
 
-        <FormField label="Members" htmlFor={`${id}-members`}>
-          <TextInput
-            id={`${id}-members`}
-            type="search"
-            placeholder="Search people by name or email"
-          />
-          <div className="bg-surface-muted flex items-center gap-3 rounded-lg px-3.5 py-3">
-            <span className="bg-primary-soft text-on-primary-soft flex size-7 items-center justify-center rounded-full text-xs font-semibold">
-              {MOCK_CURRENT_USER.initials}
-            </span>
-            <span className="text-fg text-[13px] font-semibold">
-              {MOCK_CURRENT_USER.name}
-            </span>
-            <span className="text-fg-muted ml-auto text-xs">Owner</span>
-          </div>
-        </FormField>
-
-        <p className="text-fg-muted text-xs">* Required field</p>
+        <p className="text-fg-muted text-xs">
+          <span className="text-required">*</span> Required field
+        </p>
       </div>
 
       <div className="border-line flex justify-end gap-3 border-t px-7 py-6">
