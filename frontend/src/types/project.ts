@@ -16,3 +16,10 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
   in_progress: "In progress",
   completed: "Completed",
 };
+
+export type NewProjectInput = {
+  name: string;
+  description: string;
+  deadline: string;
+  status: ProjectStatus;
+};

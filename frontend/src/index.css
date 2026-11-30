@@ -18,6 +18,8 @@
 
   --color-success-soft: #e7f7ee;
   --color-on-success-soft: #2c9a66;
+  --color-backdrop: #11142394;
+  --color-required: #f97316;
 
   --radius-control: 10px;
   --radius-card: 20px;
@@ -42,6 +44,13 @@
 
     --color-success-soft: #1f3a2c;
     --color-on-success-soft: #7fd19b;
+  }
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 
