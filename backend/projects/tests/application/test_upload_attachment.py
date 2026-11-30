@@ -38,7 +38,9 @@ class FakeProjectAttachmentRepository(ProjectAttachmentRepository):
     created: list[dict[object, object]] = []
 
     @staticmethod
-    def get(project_id: UUID, attachment_id: UUID) -> ProjectAttachment | None:
+    def get(
+        actor_id: UUID, project_id: UUID, attachment_id: UUID
+    ) -> ProjectAttachment | None:
         return None
 
     @staticmethod
@@ -102,11 +104,18 @@ class UploadAttachmentUseCaseTests(SimpleTestCase):
         return upload_attachment.Command(**data)  # type: ignore[arg-type]
 
     def test_uploads_attachment(self) -> None:
-        response = self.use_case.execute(self._command())
+        command = self._command()
+        response = self.use_case.execute(command)
 
         self.assertEqual(response.project_id, FakeProjectRepository.project.id)
         self.assertEqual(response.file_name, "report.pdf")
         self.assertEqual(len(FakeProjectAttachmentRepository.created), 1)
+        self.assertEqual(
+            FakeProjectAttachmentRepository.created[0]["actor_id"], command.actor_id
+        )
+        self.assertEqual(
+            FakeProjectAttachmentRepository.created[0]["project_id"], command.project_id
+        )
 
     def test_rejects_missing_project(self) -> None:
         with self.assertRaises(ProjectNotFoundException):

@@ -34,9 +34,17 @@ class FakeProjectRepository(ProjectRepository):
 
 class FakeProjectAttachmentRepository(ProjectAttachmentRepository):
     attachments: dict[tuple[UUID, UUID], ProjectAttachment] = {}
+    last_get_kwargs: dict[object, object] = {}
 
     @staticmethod
-    def get(project_id: UUID, attachment_id: UUID) -> ProjectAttachment | None:
+    def get(
+        actor_id: UUID, project_id: UUID, attachment_id: UUID
+    ) -> ProjectAttachment | None:
+        FakeProjectAttachmentRepository.last_get_kwargs = {
+            "actor_id": actor_id,
+            "project_id": project_id,
+            "attachment_id": attachment_id,
+        }
         return FakeProjectAttachmentRepository.attachments.get(
             (project_id, attachment_id)
         )
@@ -108,6 +116,19 @@ class DownloadAttachmentUseCaseTests(SimpleTestCase):
         self.assertEqual(response.file.name, "report.txt")
         self.assertEqual(response.file.content, b"attachment content")
         self.assertEqual(response.file.content_type, "text/plain")
+
+    def test_scopes_attachment_lookup_to_actor(self) -> None:
+        command = self._command()
+        self.use_case.execute(command)
+
+        self.assertEqual(
+            FakeProjectAttachmentRepository.last_get_kwargs,
+            {
+                "actor_id": command.actor_id,
+                "project_id": command.project_id,
+                "attachment_id": command.attachment_id,
+            },
+        )
 
     def test_rejects_missing_project(self) -> None:
         with self.assertRaises(ProjectNotFoundException):
