@@ -3,25 +3,23 @@ import django
 from botocore.exceptions import ClientError
 import random
 from uuid import uuid4
-from typing import Any
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "statusPulse.settings")
 django.setup()
 
-from projects.infrastructure.factories import (
+from projects.infrastructure.factories import (  # noqa: E402
     ProjectFactory,
     ProjectAttachmentFactory,
-)  # noqa: E402
+)
 from integrations.s3 import get_s3_client  # noqa: E402
 from django.conf import settings  # noqa: E402
 from accounts.infrastructure.models import User  # noqa: E402
 from projects.infrastructure.models import Project, ProjectMembership  # noqa: E402
 from django.core.files.uploadedfile import SimpleUploadedFile  # noqa: E402
-from django.contrib.auth.models import Group, Permission  # noqa: E402
-from django.db import transaction
-from projects.infrastructure.factories import ProjectMembershipFactory
-from accounts.infrastructure.factories import UserFactory
-from shared.presentation.permissions.helpers import populate_permissions
+from django.contrib.auth.models import Group  # noqa: E402
+from django.db import transaction  # noqa: E402
+from accounts.infrastructure.factories import UserFactory  # noqa: E402
+from shared.presentation.permissions.helpers import populate_permissions  # noqa: E402
 
 NO_ATTACHMENT_PER_PROJECT = (0, 4)
 NO_USERS_PER_PROJECT = (1, 4)
@@ -66,7 +64,6 @@ def populate_users() -> None:
     print("Creating project members...")
 
     for project in Project.objects.all():
-
         no_users = random.randint(*NO_USERS_PER_PROJECT)
         for i in range(no_users):
             user = UserFactory()
@@ -133,7 +130,6 @@ def populate_db() -> None:
 
 
 if __name__ == "__main__":
-
     with transaction.atomic():
         populate_s3()
         populate_db()

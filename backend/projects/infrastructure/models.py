@@ -4,7 +4,8 @@ from django.utils import timezone
 from projects.domain.enums import ProjectStatus
 from shared.infrastructure.models import Attachment
 from accounts.infrastructure.models import User
-from django.contrib.auth.models import Group, Permission
+from django.contrib.auth.models import Group
+
 
 class Project(models.Model):
     ProjectStatusChoices = models.TextChoices(
@@ -55,7 +56,6 @@ class ProjectAttachment(Attachment):
 
 
 class ProjectMembership(models.Model):
-
     user = models.ForeignKey(
         to=User, on_delete=models.CASCADE, related_name="project_memberships"
     )

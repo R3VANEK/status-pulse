@@ -5,16 +5,17 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('auth', '0012_alter_user_first_name_max_length'),
-        ('projects', '0004_projectmembership'),
+        ("auth", "0012_alter_user_first_name_max_length"),
+        ("projects", "0004_projectmembership"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='projectmembership',
-            name='group',
-            field=models.ForeignKey(null=True, on_delete=django.db.models.deletion.SET_NULL, to='auth.group'),
+            model_name="projectmembership",
+            name="group",
+            field=models.ForeignKey(
+                null=True, on_delete=django.db.models.deletion.SET_NULL, to="auth.group"
+            ),
         ),
     ]

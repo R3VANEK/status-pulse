@@ -15,8 +15,10 @@ from faker import Factory as FakerFactory
 from projects.infrastructure.models import Project, ProjectAttachment, ProjectMembership
 from shared.infrastructure.models import instance_hash_path
 from accounts.infrastructure.factories import UserFactory
-faker = FakerFactory.create()
 from django.contrib.auth.models import Group
+
+faker = FakerFactory.create()
+
 
 class ProjectFactory(DjangoModelFactory[Project]):
     class Meta:
@@ -36,19 +38,16 @@ class ProjectFactory(DjangoModelFactory[Project]):
 
     status = factory.LazyFunction(lambda: choice(list(Project.ProjectStatusChoices)))
 
-class ProjectMembershipFactory(DjangoModelFactory[ProjectMembership]):
 
+class ProjectMembershipFactory(DjangoModelFactory[ProjectMembership]):
     class Meta:
         model = ProjectMembership
 
     user = factory.SubFactory(UserFactory)
     project = factory.SubFactory(ProjectFactory)
     group = factory.LazyFunction(
-        lambda: choice(list(Group.objects.all()))
-        if Group.objects.exists()
-        else None
+        lambda: choice(list(Group.objects.all())) if Group.objects.exists() else None
     )
-
 
 
 def _read_source_file(source: Any) -> tuple[bytes, str, str]:

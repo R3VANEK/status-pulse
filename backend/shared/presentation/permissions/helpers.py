@@ -6,6 +6,7 @@ from projects.domain.exceptions import ProjectNotFoundException
 from shared.presentation.permissions.declarations import ROLE_PERMISSIONS
 from django.contrib.auth.models import Group, Permission  # noqa: E402
 
+
 def permission_required(permission):
     def decorator(func):
         @wraps(func)
@@ -40,5 +41,7 @@ def populate_permissions() -> None:
 
     for role, permissions in ROLE_PERMISSIONS.items():
         group, _ = Group.objects.get_or_create(name=role.value)
-        permissions_objs = Permission.objects.filter(name__in=[perm.value for perm in permissions])
+        permissions_objs = Permission.objects.filter(
+            name__in=[perm.value for perm in permissions]
+        )
         group.permissions.add(*permissions_objs)

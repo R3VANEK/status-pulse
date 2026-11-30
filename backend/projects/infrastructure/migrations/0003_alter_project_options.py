@@ -4,14 +4,15 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('projects', '0002_projectattachment'),
+        ("projects", "0002_projectattachment"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='project',
-            options={'permissions': [('add_new_person', 'Can add new person to the project')]},
+            name="project",
+            options={
+                "permissions": [("add_new_person", "Can add new person to the project")]
+            },
         ),
     ]

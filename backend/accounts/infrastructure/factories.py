@@ -1,25 +1,17 @@
-import mimetypes
 from datetime import timedelta
-from random import choice, random, randrange
-from typing import Any, cast
-from uuid import uuid4
 import random
+from uuid import uuid4
 import factory
-from django.core.files.base import ContentFile
-from django.core.files.storage import InMemoryStorage
-from django.db.models.fields.files import FieldFile, FileField
 from django.utils import timezone
 from factory.django import DjangoModelFactory
 from faker import Factory as FakerFactory
 
 from accounts.infrastructure.models import User
-from shared.infrastructure.models import instance_hash_path
 
 faker = FakerFactory.create()
 
 
 class UserFactory(DjangoModelFactory[User]):
-
     class Meta:
         model = User
 

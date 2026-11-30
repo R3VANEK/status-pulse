@@ -20,7 +20,7 @@ class ProjectPermissions(StrEnum):
     DELETE_PROJECT_ATTACHMENT = "Can delete project attachment"
 
 
-ROLE_PERMISSIONS: Final[dict[Role, list[ProjectPermissions]]] = { # type: ignore
+ROLE_PERMISSIONS: Final[dict[Role, list[ProjectPermissions]]] = {  # type: ignore
     Role.STUDENT: [
         ProjectPermissions.VIEW_PROJECT,
         ProjectPermissions.VIEW_PROJECT_ATTACHMENT,

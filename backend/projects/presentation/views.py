@@ -1,6 +1,6 @@
 import logging
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from django.http import HttpResponse
 from django.utils.http import content_disposition_header
@@ -26,7 +26,6 @@ LOGGER = logging.getLogger("projects")
 
 
 class ProjectAttachmentGeneralView(APIView):
-
     @permission_required(ProjectPermissions.ADD_PROJECT_ATTACHMENT)
     def post(
         self,
@@ -78,7 +77,6 @@ class ProjectAttachmentGeneralView(APIView):
 
 
 class ProjectAttachmentDetailView(APIView):
-
     @permission_required(ProjectPermissions.VIEW_PROJECT_ATTACHMENT)
     def get(
         self,

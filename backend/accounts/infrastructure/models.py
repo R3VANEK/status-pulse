@@ -9,6 +9,7 @@ from django.db import models
 from django.utils import timezone
 from uuid import uuid4
 
+
 class UserManager(BaseUserManager["User"]):
     """Creates users identified by email instead of username."""
 
@@ -34,7 +35,6 @@ class UserManager(BaseUserManager["User"]):
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
 
     email = models.EmailField(unique=True)
