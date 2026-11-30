@@ -316,3 +316,11 @@ response = self.client.delete(url)
 self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 self.assertEqual(response.data.get("details"), "Specified project was not found")
 ```
+
+## 8. Permissions
+
+Access control is **role-based (RBAC)** and **project-scoped**, with roles/permissions stored in the DB (Django `auth.Group` + `auth.Permission`) and a per-project `ProjectMembership` (`user`, `project`, `group`) linking a user to a role on a specific project
+
+`ROLE_PERMISSIONS` is the only source of truth about concrete permissions
+
+**`permission_required(permission)`** is view decorator applied to individual view methods. Its purpose is to authorize the request before any work runs. It rejects unauthenticated users scoped for the project
