@@ -1,22 +1,35 @@
+from unittest.mock import patch
 from uuid import UUID
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from projects.application.use_cases import upload_attachment
 from projects.domain.enums import ProjectStatus
-from projects.infrastructure.factories import ProjectFactory
-from projects.infrastructure.models import ProjectAttachment
+from projects.infrastructure.factories import ProjectFactory, ProjectMembershipFactory
+from projects.infrastructure.models import ProjectAttachment, ProjectMembership
+from shared.presentation.permissions.helpers import populate_permissions
 from shared.tests.base import S3BaseTest
 
 
 class UploadAttachmentEndpointS3IntegrationTests(APITestCase, S3BaseTest):
+    def setUp(self) -> None:
+        super().setUp()
+        populate_permissions()
+        ProjectMembership.objects.create(
+            user=self.user,
+            project=self.project,
+            group=Group.objects.get(name="Supervisor"),
+        )
+
     def get_url(self, project_id: UUID) -> str:
         return reverse(
             "project-attachments-general",
-            kwargs={"project_uuid": project_id},
+            kwargs={"project_id": project_id},
         )
 
     def test_uploads_attachment(self) -> None:
@@ -48,6 +61,8 @@ class UploadAttachmentEndpointS3IntegrationTests(APITestCase, S3BaseTest):
 
 class UploadAttachmentEndpointValidationTests(APITestCase):
     def setUp(self) -> None:
+        populate_permissions()
+
         self.user = get_user_model().objects.create_user(
             username="test-user",
             email="test@example.com",
@@ -56,11 +71,50 @@ class UploadAttachmentEndpointValidationTests(APITestCase):
         self.client.force_authenticate(self.user)
         self.project = ProjectFactory(status=ProjectStatus.PLANNED)
 
+        ProjectMembership.objects.create(
+            user=self.user,
+            project=self.project,
+            group=Group.objects.get(name="Supervisor"),
+        )
+
     def get_url(self, project_id: UUID) -> str:
         return reverse(
             "project-attachments-general",
-            kwargs={"project_uuid": project_id},
+            kwargs={"project_id": project_id},
         )
+
+    def test_permissions(self) -> None:
+
+        user_with_random_membership = ProjectMembershipFactory().user
+
+        user_without_membership = get_user_model().objects.create_user(
+            username="no-membership-user",
+            email="no-membership@example.com",
+            password="password123",
+        )
+
+        users_not_passing = [
+            user_with_random_membership,
+            user_without_membership,
+        ]
+
+        for user in users_not_passing:
+            self.client.force_authenticate(user)
+            with patch.object(upload_attachment.UseCase, "execute") as mock_execute:
+                response = self.client.post(
+                    self.get_url(project_id=self.project.id),
+                    {
+                        "file": SimpleUploadedFile(
+                            "report.pdf",
+                            b"%PDF-1.4 test-content",
+                            content_type="application/pdf",
+                        )
+                    },
+                    format="multipart",
+                )
+
+            self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+            mock_execute.assert_not_called()
 
     def test_rejects_missing_file(self) -> None:
         response = self.client.post(

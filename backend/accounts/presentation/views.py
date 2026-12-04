@@ -1,6 +1,7 @@
 import logging
 from typing import Any
 
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -85,6 +86,7 @@ class RegistrationView(PublicAPIView):
 
 
 class LoginView(PublicAPIView):
+    @extend_schema(request=CredentialsSerializer, responses={200: TokenPairSerializer})
     def post(self, request: Request) -> Response:
 
         serializer = CredentialsSerializer(data=request.data)
@@ -109,6 +111,7 @@ class LoginView(PublicAPIView):
 
 
 class RefreshView(PublicAPIView):
+    @extend_schema(request=RefreshSerializer, responses={200: TokenPairSerializer})
     def post(self, request: Request) -> Response:
 
         serializer = RefreshSerializer(data=request.data)
