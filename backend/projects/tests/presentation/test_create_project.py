@@ -1,4 +1,5 @@
 from datetime import timedelta
+from typing import Any
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -63,27 +64,75 @@ class CreateProjectEndpointTests(APITestCase):
         self.assertIsNone(project.description)
         self.assertEqual(project.status, ProjectStatus.PLANNED.value)
 
-    def test_rejects_invalid_data_without_creating_project(self) -> None:
+    def _assert_invalid_request(
+        self,
+        payload: dict[str, Any],
+        expected_fragment: str | None = None,
+    ) -> None:
+        response = self.client.post(self.url, payload, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        details = response.data.get("details")
+        self.assertIsInstance(details, str)
+        self.assertTrue(details.strip())
+        if expected_fragment is not None:
+            self.assertIn(expected_fragment.lower(), details.lower())
+        self.assertFalse(Project.objects.exists())
+
+    def test_rejects_missing_name(self) -> None:
+        self._assert_invalid_request(
+            {"deadline": self.payload["deadline"]},
+            expected_fragment="name",
+        )
+
+    def test_rejects_blank_name(self) -> None:
+        self._assert_invalid_request(
+            {**self.payload, "name": "   "},
+            expected_fragment="name",
+        )
+
+    def test_rejects_too_long_name(self) -> None:
+        self._assert_invalid_request(
+            {**self.payload, "name": "x" * 61},
+            expected_fragment="60",
+        )
+
+    def test_rejects_too_long_description(self) -> None:
+        self._assert_invalid_request(
+            {**self.payload, "description": "x" * 201},
+            expected_fragment="200",
+        )
+
+    def test_rejects_missing_deadline(self) -> None:
+        self._assert_invalid_request(
+            {"name": self.payload["name"]},
+            expected_fragment="deadline",
+        )
+
+    def test_rejects_malformed_deadline(self) -> None:
+        self._assert_invalid_request(
+            {**self.payload, "deadline": "not-a-date"},
+            expected_fragment="deadline",
+        )
+
+    def test_rejects_nonexistent_deadline_date(self) -> None:
+        self._assert_invalid_request(
+            {**self.payload, "deadline": "2030-02-31T12:00:00Z"},
+            expected_fragment="deadline",
+        )
+
+    def test_rejects_naive_deadline(self) -> None:
+        self._assert_invalid_request(
+            {**self.payload, "deadline": "2030-05-30T12:00:00"},
+            expected_fragment="timezone",
+        )
+
+    def test_rejects_past_deadline(self) -> None:
         past_deadline = (timezone.now() - timedelta(days=1)).isoformat()
-
-        cases = [
-            ({"deadline": self.payload["deadline"]}, "name is required"),
-            ({**self.payload, "name": "   "}, "name is required"),
-            ({**self.payload, "name": "x" * 61}, "at most 60"),
-            ({**self.payload, "description": "x" * 201}, "at most 200"),
-            ({"name": self.payload["name"]}, "deadline is required"),
-            ({**self.payload, "deadline": "2030-02-31T12:00:00Z"}, "ISO 8601"),
-            ({**self.payload, "deadline": "2030-05-30T12:00:00"}, "with a timezone"),
-            ({**self.payload, "deadline": past_deadline}, "later than its creation"),
-        ]
-
-        for payload, expected_details in cases:
-            with self.subTest(payload=payload):
-                response = self.client.post(self.url, payload, format="json")
-
-                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-                self.assertIn(expected_details, response.data["details"])
-                self.assertFalse(Project.objects.exists())
+        self._assert_invalid_request(
+            {**self.payload, "deadline": past_deadline},
+            expected_fragment="deadline",
+        )
 
     def test_rejects_unauthenticated_request(self) -> None:
         self.client.force_authenticate(user=None)

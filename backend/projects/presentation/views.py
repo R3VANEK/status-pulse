@@ -4,8 +4,8 @@ from uuid import UUID, uuid4
 
 from django.http import HttpResponse
 from django.utils.http import content_disposition_header
-from django.utils.dateparse import parse_datetime
 from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -17,16 +17,21 @@ from projects.application.use_cases import (
     create_project,
 )
 from projects.domain.value_objects import MAX_ATTACHMENT_FILE_SIZE_BYTES
-from projects.domain.exceptions import InvalidProjectDeadlineException
 from projects.infrastructure.repositories import (
     DjangoProjectAttachmentRepository,
     DjangoProjectRepository,
+)
+from projects.presentation.serializers import (
+    CreateProjectRequestSerializer,
+    format_serializer_errors,
 )
 
 LOGGER = logging.getLogger("projects")
 
 
 class ProjectGeneralView(APIView):
+    permission_classes = [IsAuthenticated]
+
     def post(
         self,
         request: Request,
@@ -34,21 +39,23 @@ class ProjectGeneralView(APIView):
         **kwargs: Any,
     ) -> Response:
         """Create a new project."""
+        serializer = CreateProjectRequestSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(
+                {"details": format_serializer_errors(serializer.errors)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         command = create_project.Command(
-            name=request.data.get("name"),
-            description=request.data.get("description"),
-            deadline=parse_datetime(request.data.get("deadline")),
+            name=serializer.validated_data["name"],
+            description=serializer.validated_data["description"],
+            deadline=serializer.validated_data["deadline"],
         )
         use_case = create_project.UseCase(
             projects=DjangoProjectRepository,
         )
 
-        try:
-            result = use_case.execute(command)
-        except InvalidProjectDeadlineException:
-            return self.bad_request(
-                "Project deadline must be later than the current date and time."
-            )
+        result = use_case.execute(command)
 
         return Response(
             {
@@ -57,7 +64,7 @@ class ProjectGeneralView(APIView):
                 "description": result.description,
                 "status": result.status.value,
                 "created_at": result.created_at.isoformat(),
-                "deadline": result.deadline.isoformat() if result.deadline else None,
+                "deadline": result.deadline.isoformat(),
             },
             status=status.HTTP_201_CREATED,
         )
