@@ -16,6 +16,7 @@ from projects.application.use_cases import (
     upload_attachment,
     create_project,
 )
+from projects.domain.enums import ProjectStatus
 from projects.domain.value_objects import MAX_ATTACHMENT_FILE_SIZE_BYTES
 from projects.infrastructure.repositories import (
     DjangoProjectAttachmentRepository,
@@ -49,6 +50,7 @@ class ProjectGeneralView(APIView):
             name=serializer.validated_data["name"],
             description=serializer.validated_data["description"],
             deadline=serializer.validated_data["deadline"],
+            status=ProjectStatus(serializer.validated_data["status"]),
         )
         use_case = create_project.UseCase(
             projects=DjangoProjectRepository,

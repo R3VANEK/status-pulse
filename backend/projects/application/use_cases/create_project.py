@@ -17,6 +17,7 @@ class Command(BaseCommand):
     name: str
     description: str | None
     deadline: datetime
+    status: ProjectStatus = ProjectStatus.PLANNED
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,7 +43,7 @@ class UseCase(BaseUseCase):
             name=command.name,
             description=command.description,
             attachments=[],
-            status=ProjectStatus.PLANNED,
+            status=command.status,
             created_at=datetime.now(timezone.utc),
             deadline=command.deadline,
         )

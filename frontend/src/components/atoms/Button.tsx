@@ -20,7 +20,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`rounded-control focus-visible:outline-primary inline-flex h-10.5 items-center justify-center gap-2 px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`rounded-control focus-visible:outline-primary inline-flex h-10.5 items-center justify-center gap-2 px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${className}`}
       {...props}
     />
   );

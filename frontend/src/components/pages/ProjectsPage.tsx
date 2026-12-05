@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCreateProject } from "../../api/projects";
 import { MOCK_PROJECTS, MOCK_PROJECTS_TOTAL } from "../../mocks/projects";
 import type { NewProjectInput } from "../../types/project";
 import { Button } from "../atoms/Button";
@@ -10,12 +11,31 @@ import { ProjectsTable } from "../organisms/ProjectsTable";
 
 export function ProjectsPage() {
   const [isNewProjectOpen, setIsNewProjectOpen] = useState(false);
+  const createProjectMutation = useCreateProject();
 
-  const closeNewProject = () => setIsNewProjectOpen(false);
+  const closeNewProject = () => {
+    createProjectMutation.reset();
+    setIsNewProjectOpen(false);
+  };
 
   const handleCreateProject = (values: NewProjectInput) => {
-    console.log("Create project:", values);
-    closeNewProject();
+    const parsedDeadline = new Date(values.deadline);
+    if (Number.isNaN(parsedDeadline.getTime())) return;
+
+    createProjectMutation.mutate(
+      {
+        name: values.name.trim(),
+        description: values.description.trim() || null,
+        deadline: parsedDeadline.toISOString(),
+        status: values.status,
+      },
+      {
+        onSuccess: () => {
+          createProjectMutation.reset();
+          setIsNewProjectOpen(false);
+        },
+      },
+    );
   };
 
   return (
@@ -62,10 +82,15 @@ export function ProjectsPage() {
         title="New project"
         description="Fill in the basic project information."
       >
-        <NewProjectForm
-          onCancel={closeNewProject}
-          onSubmit={handleCreateProject}
-        />
+        {isNewProjectOpen && (
+          <NewProjectForm
+            onCancel={closeNewProject}
+            onSubmit={handleCreateProject}
+            isSubmitting={createProjectMutation.isPending}
+            errorMessage={createProjectMutation.error?.message ?? null}
+            fieldErrors={createProjectMutation.error?.fieldErrors}
+          />
+        )}
       </Modal>
     </main>
   );

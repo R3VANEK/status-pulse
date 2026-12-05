@@ -18,6 +18,8 @@
 
   --color-success-soft: #e7f7ee;
   --color-on-success-soft: #2c9a66;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
   --color-backdrop: #11142394;
   --color-required: #f97316;
 
@@ -44,6 +46,8 @@
 
     --color-success-soft: #1f3a2c;
     --color-on-success-soft: #7fd19b;
+    --color-danger: #f87171;
+    --color-danger-soft: #3b1d24;
   }
 }
 
