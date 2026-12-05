@@ -1,6 +1,4 @@
-from collections.abc import Mapping
 from datetime import datetime
-from typing import Any
 
 from django.utils import timezone
 from rest_framework import serializers
@@ -26,15 +24,3 @@ class CreateProjectRequestSerializer(serializers.Serializer):
         default=None,
     )
     deadline = TimezoneAwareDateTimeField()
-
-
-def format_serializer_errors(errors: Mapping[str, Any]) -> str:
-    """Flatten DRF serializer errors into a single string for the 'details' field."""
-    messages: list[str] = []
-    for field, field_errors in errors.items():
-        if isinstance(field_errors, list):
-            joined = " ".join(str(err) for err in field_errors)
-        else:
-            joined = str(field_errors)
-        messages.append(f"{field}: {joined}")
-    return "; ".join(messages)

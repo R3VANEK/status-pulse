@@ -21,10 +21,7 @@ from projects.infrastructure.repositories import (
     DjangoProjectAttachmentRepository,
     DjangoProjectRepository,
 )
-from projects.presentation.serializers import (
-    CreateProjectRequestSerializer,
-    format_serializer_errors,
-)
+from projects.presentation.serializers import CreateProjectRequestSerializer
 
 LOGGER = logging.getLogger("projects")
 
@@ -42,7 +39,7 @@ class ProjectGeneralView(APIView):
         serializer = CreateProjectRequestSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(
-                {"details": format_serializer_errors(serializer.errors)},
+                {"details": serializer.errors},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

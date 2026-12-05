@@ -13,7 +13,7 @@ urlpatterns = [
         name="project-attachments-detail",
     ),
     path(
-        "add",
+        "",
         view=views.ProjectGeneralView.as_view(),
         name="project-create",
     ),
