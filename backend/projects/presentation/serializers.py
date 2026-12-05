@@ -3,6 +3,8 @@ from datetime import datetime
 from django.utils import timezone
 from rest_framework import serializers
 
+from projects.domain.enums import ProjectStatus
+
 
 class TimezoneAwareDateTimeField(serializers.DateTimeField):
     """DateTimeField that rejects naive datetimes instead of assuming a timezone."""
@@ -24,3 +26,8 @@ class CreateProjectRequestSerializer(serializers.Serializer):
         default=None,
     )
     deadline = TimezoneAwareDateTimeField()
+    status = serializers.ChoiceField(
+        choices=[project_status.value for project_status in ProjectStatus],
+        required=False,
+        default=ProjectStatus.PLANNED.value,
+    )

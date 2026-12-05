@@ -4,6 +4,7 @@ type FormFieldProps = {
   label: string;
   htmlFor: string;
   required?: boolean;
+  error?: string;
   children: ReactNode;
 };
 
@@ -11,6 +12,7 @@ export function FormField({
   label,
   htmlFor,
   required = false,
+  error,
   children,
 }: FormFieldProps) {
   return (
@@ -25,6 +27,11 @@ export function FormField({
         )}
       </label>
       {children}
+      {error && (
+        <p role="alert" className="text-danger text-xs">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

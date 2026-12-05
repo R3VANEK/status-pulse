@@ -52,10 +52,10 @@ class CreateProjectEndpointTests(APITestCase):
         self.assertLess(project.created_at, project.deadline)
         self.assertFalse(ProjectAttachment.objects.filter(project=project).exists())
 
-    def test_description_is_optional_and_status_is_set_by_server(self) -> None:
+    def test_description_and_status_are_optional_with_defaults(self) -> None:
         response = self.client.post(
             self.url,
-            {**self.payload, "status": "completed"},
+            self.payload,
             format="json",
         )
 
@@ -63,6 +63,18 @@ class CreateProjectEndpointTests(APITestCase):
         project = Project.objects.get(id=response.data["id"])
         self.assertIsNone(project.description)
         self.assertEqual(project.status, ProjectStatus.PLANNED.value)
+
+    def test_creates_project_with_selected_status(self) -> None:
+        response = self.client.post(
+            self.url,
+            {**self.payload, "status": ProjectStatus.IN_PROGRESS.value},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        project = Project.objects.get(id=response.data["id"])
+        self.assertEqual(project.status, ProjectStatus.IN_PROGRESS.value)
+        self.assertEqual(response.data["status"], ProjectStatus.IN_PROGRESS.value)
 
     def _assert_invalid_request(
         self,
@@ -133,6 +145,12 @@ class CreateProjectEndpointTests(APITestCase):
         self._assert_invalid_request(
             {**self.payload, "deadline": past_deadline},
             expected_fragment="deadline",
+        )
+
+    def test_validate_status(self) -> None:
+        self._assert_invalid_request(
+            {**self.payload, "status": "invalid_status"},
+            expected_field="status",
         )
 
     def test_rejects_unauthenticated_request(self) -> None:
