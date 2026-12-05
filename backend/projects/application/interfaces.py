@@ -38,5 +38,10 @@ class ProjectRepository(ABC, metaclass=RepositoryExceptionWrapper):
 
     @staticmethod
     @abstractmethod
+    def create(project: Project) -> Project:
+        """create project"""
+
+    @staticmethod
+    @abstractmethod
     def _to_entity(model: Any) -> Project:
         """Parse orm-like object to domain entity"""

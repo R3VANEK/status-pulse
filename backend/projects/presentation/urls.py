@@ -12,4 +12,9 @@ urlpatterns = [
         view=views.ProjectAttachmentDetailView.as_view(),
         name="project-attachments-detail",
     ),
+    path(
+        "",
+        view=views.ProjectGeneralView.as_view(),
+        name="project-create",
+    ),
 ]
