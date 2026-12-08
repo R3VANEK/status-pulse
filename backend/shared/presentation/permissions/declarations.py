@@ -2,11 +2,7 @@ from enum import StrEnum
 from typing import Final
 
 from django.core.exceptions import ImproperlyConfigured
-
-
-class Role(StrEnum):
-    STUDENT = "Student"
-    SUPERVISOR = "Supervisor"
+from shared.domain.enums import Role
 
 
 class ProjectPermissions(StrEnum):

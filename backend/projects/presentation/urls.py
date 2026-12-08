@@ -17,4 +17,9 @@ urlpatterns = [
         view=views.ProjectGeneralView.as_view(),
         name="project-create",
     ),
+    path(
+        "<uuid:project_id>/members/invite",
+        view=views.ProjectMemberInviteView.as_view(),
+        name="project-invite",
+    ),
 ]

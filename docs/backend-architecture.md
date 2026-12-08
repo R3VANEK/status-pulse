@@ -16,6 +16,7 @@ The stack in use:
 - **gunicorn** – WSGI server (production entry point)
 - **pytest + factory_boy** – testing stack
 - **minIO** - S3 compatible file storage
+- **mailpit** - local sinkhole for mails
 
 The API is mounted under the `/api/` prefix (see `statusPulse/urls.py`), with schema tooling exposed at:
 
@@ -324,3 +325,44 @@ Access control is **role-based (RBAC)** and **project-scoped**, with roles/permi
 `ROLE_PERMISSIONS` is the only source of truth about concrete permissions
 
 **`permission_required(permission)`** is view decorator applied to individual view methods. Its purpose is to authorize the request before any work runs. It rejects unauthenticated users scoped for the project
+
+## 9. Emails
+
+Outgoing mail is built from **class-based templates**: each email is a Python class that declares its subject and template names, and the shared base class renders and sends it.
+
+Mailpit web UI: http://localhost:8025 – every message the app sends lands there instead of a real inbox.
+
+### 9.2. Create new email
+
+go to or create `<app>/presentation/emails` folder. Create python file that will represent your email notification e.g `invite_member.py`. Below we have a working example:
+
+```py
+from shared.presentation.emails.base import Email as BaseEmail
+
+class Email(BaseEmail):
+    @property
+    def subject(self) -> str:
+        return "You have received an invitation to project"
+
+    @property
+    def html_template(self) -> str:
+        return "invite_member.html"
+
+    @property
+    def txt_template(self) -> str:
+        return "invite_member.txt"
+
+    def __init__(self, project_name: str, invitation_url: str) -> None:
+        super().__init__(project_name=project_name, invitation_url=invitation_url)
+```
+
+You must always include two templates: txt and html. Both should use base templates found in the `shared/presentation/emails/templates` and be themselves under `<app>/presentation/emails/templates`. If the `<app>` didn't have previously any emails, it should be registered in the `settings.py` `TEMPLATES` to allow finding templates files properly.
+
+In the `__init__` method take params and transform/construct them in a way that can be passed to the `super().__init__` for making the templates context. Below is example to actually send an email
+
+```py
+invite_member.Email(
+    project_name="Abrakdabra",
+    invitation_url="http://localhost:3000",
+).send(recipients=["foo@example.com"])
+```

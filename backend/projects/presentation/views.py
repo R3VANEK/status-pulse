@@ -4,6 +4,7 @@ from uuid import UUID
 
 from django.http import HttpResponse
 from django.utils.http import content_disposition_header
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -15,13 +16,17 @@ from projects.application.use_cases import (
     download_attachment,
     upload_attachment,
     create_project,
+    invite_member,
 )
 from projects.domain.value_objects import MAX_ATTACHMENT_FILE_SIZE_BYTES
 from projects.infrastructure.repositories import (
     DjangoProjectAttachmentRepository,
     DjangoProjectRepository,
 )
-from projects.presentation.serializers import CreateProjectRequestSerializer
+from projects.presentation.serializers import (
+    CreateProjectRequestSerializer,
+    ProjectMemberInviteSerializer,
+)
 from shared.presentation.permissions.helpers import permission_required
 from shared.presentation.permissions.declarations import ProjectPermissions
 
@@ -178,3 +183,36 @@ class ProjectAttachmentDetailView(APIView):
         use_case.execute(command)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProjectMemberInviteView(APIView):
+    # @permission_required(ProjectPermissions.ADD_MEMBER)
+    @extend_schema(request=ProjectMemberInviteSerializer)
+    def post(
+        self,
+        request: Request,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Response:
+        """Invite new member to project."""
+
+        serializer = ProjectMemberInviteSerializer(data=request.data)
+
+        if not serializer.is_valid():
+            return Response(
+                {"details": serializer.errors},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        command = invite_member.Command(
+            email=serializer.validated_data["email"],
+            role=serializer.validated_data["role"],
+        )
+        use_case = invite_member.UseCase()
+
+        use_case.execute(command)
+
+        return Response(
+            {"ok": True},
+            status=status.HTTP_201_CREATED,
+        )

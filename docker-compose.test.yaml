@@ -20,6 +20,12 @@ services:
   redis:
     image: redis:7.0.5
 
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
   api:
     build:
       context: .

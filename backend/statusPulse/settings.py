@@ -74,7 +74,10 @@ ROOT_URLCONF = "statusPulse.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [
+            BASE_DIR / "shared" / "presentation" / "emails" / "templates",
+            BASE_DIR / "projects" / "presentation" / "emails" / "templates",
+        ],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -101,6 +104,11 @@ AUTHENTICATION_BACKENDS = [
     # allauth login, e.g. by email
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "mailpit")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "1025"))
+EMAIL_USE_TLS = False
 
 
 # Database

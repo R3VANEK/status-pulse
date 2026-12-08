@@ -1,0 +1,12 @@
+{% extends "base_template.txt" %}
+
+{% block preheader %}Join {{ project_name }} on StatusPulse{% endblock %}
+
+{% block content %}
+Hi,
+
+You've been invited to join {{ project_name }} on StatusPulse.
+
+Accept the invitation here:
+{{ invite_url }}
+{% endblock %}
