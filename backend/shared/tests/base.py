@@ -3,9 +3,9 @@ from urllib.parse import urlparse
 
 from botocore.exceptions import ClientError
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.test.testcases import TestCase
 
+from accounts.infrastructure.factories import UserFactory
 from integrations.s3 import get_s3_client
 from projects.domain.enums import ProjectStatus
 from projects.infrastructure.factories import ProjectFactory
@@ -13,11 +13,7 @@ from projects.infrastructure.factories import ProjectFactory
 
 class S3BaseTest(TestCase):
     def setUp(self) -> None:
-        self.user = get_user_model().objects.create_user(
-            username="test-user",
-            email="test@example.com",
-            password="password123",
-        )
+        self.user = UserFactory(username="test-user", email="test@example.com")
         if hasattr(self.client, "force_authenticate"):
             self.client.force_authenticate(self.user)
 

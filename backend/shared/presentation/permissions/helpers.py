@@ -3,11 +3,11 @@ from django.core.exceptions import PermissionDenied
 from typing import cast
 from rest_framework.request import Request
 from projects.domain.exceptions import ProjectNotFoundException
-from shared.presentation.permissions.declarations import ROLE_PERMISSIONS
+from shared.domain.permissions import ROLE_PERMISSIONS, ProjectPermissions
 from django.contrib.auth.models import Group, Permission  # noqa: E402
 
 
-def permission_required(permission):
+def permission_required(permission: ProjectPermissions):
     def decorator(func):
         @wraps(func)
         def wrapper(self, *args, **kwargs):

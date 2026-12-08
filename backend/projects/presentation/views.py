@@ -11,6 +11,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.infrastructure.repositories import DjangoUserRepository
 from projects.application.use_cases import (
     delete_attachment,
     download_attachment,
@@ -21,14 +22,16 @@ from projects.application.use_cases import (
 from projects.domain.value_objects import MAX_ATTACHMENT_FILE_SIZE_BYTES
 from projects.infrastructure.repositories import (
     DjangoProjectAttachmentRepository,
+    DjangoProjectMembershipInviteRepository,
+    DjangoProjectMembershipRepository,
     DjangoProjectRepository,
 )
 from projects.presentation.serializers import (
     CreateProjectRequestSerializer,
     ProjectMemberInviteSerializer,
 )
+from shared.domain.permissions import ProjectPermissions
 from shared.presentation.permissions.helpers import permission_required
-from shared.presentation.permissions.declarations import ProjectPermissions
 
 LOGGER = logging.getLogger("projects")
 
@@ -186,11 +189,12 @@ class ProjectAttachmentDetailView(APIView):
 
 
 class ProjectMemberInviteView(APIView):
-    # @permission_required(ProjectPermissions.ADD_MEMBER)
+    @permission_required(ProjectPermissions.ADD_MEMBER)
     @extend_schema(request=ProjectMemberInviteSerializer)
     def post(
         self,
         request: Request,
+        project_id: UUID,
         *args: Any,
         **kwargs: Any,
     ) -> Response:
@@ -205,14 +209,23 @@ class ProjectMemberInviteView(APIView):
             )
 
         command = invite_member.Command(
+            actor_id=request.user.id,
+            project_id=project_id,
             email=serializer.validated_data["email"],
             role=serializer.validated_data["role"],
         )
-        use_case = invite_member.UseCase()
+        use_case = invite_member.UseCase(
+            projects=DjangoProjectRepository,
+            memberships=DjangoProjectMembershipRepository,
+            invites=DjangoProjectMembershipInviteRepository,
+            users=DjangoUserRepository(),
+        )
 
         use_case.execute(command)
 
+        # If no errors were raised that means we either found user with email and sent it
+        # or not and do not leak such information
         return Response(
             {"ok": True},
-            status=status.HTTP_201_CREATED,
+            status=status.HTTP_200_OK,
         )

@@ -25,6 +25,10 @@ class UserRepository(ABC):
     def get_by_credentials(self, email: Email, password: str) -> User | None:
         """Return the user if email and password match, otherwise None."""
 
+    @abstractmethod
+    def get_by_email(self, email: Email) -> User | None:
+        """Return the user with this email, otherwise None."""
+
 
 class PasswordPolicy(ABC):
     @abstractmethod

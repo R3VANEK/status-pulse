@@ -8,5 +8,5 @@ Hi,
 You've been invited to join {{ project_name }} on StatusPulse.
 
 Accept the invitation here:
-{{ invite_url }}
+{{ invitation_url }}
 {% endblock %}

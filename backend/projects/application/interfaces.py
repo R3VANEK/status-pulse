@@ -1,7 +1,12 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
-from projects.domain.entities import ProjectAttachment, Project
+from projects.domain.entities import (
+    ProjectAttachment,
+    Project,
+    ProjectMembershipInvite,
+)
 from shared.domain.entities import File
+from shared.domain.permissions import ProjectPermissions
 from typing import Any
 from shared.infrastructure.repositories import RepositoryExceptionWrapper
 
@@ -44,4 +49,28 @@ class ProjectRepository(ABC, metaclass=RepositoryExceptionWrapper):
     @staticmethod
     @abstractmethod
     def _to_entity(model: Any) -> Project:
+        """Parse orm-like object to domain entity"""
+
+
+class ProjectMembershipRepository(ABC, metaclass=RepositoryExceptionWrapper):
+    @staticmethod
+    @abstractmethod
+    def get_permissions(actor_id: UUID, project_id: UUID) -> set[ProjectPermissions]:
+        """Return the project permissions granted to the actor."""
+
+
+class ProjectMembershipInviteRepository(ABC, metaclass=RepositoryExceptionWrapper):
+    @staticmethod
+    @abstractmethod
+    def exists(email: str, project_id: UUID) -> bool:
+        """Check whether an invitation for this email already exists in the project."""
+
+    @staticmethod
+    @abstractmethod
+    def create(invite: ProjectMembershipInvite) -> ProjectMembershipInvite:
+        """Persist an invitation and return the stored entity."""
+
+    @staticmethod
+    @abstractmethod
+    def _to_entity(model: Any) -> ProjectMembershipInvite:
         """Parse orm-like object to domain entity"""

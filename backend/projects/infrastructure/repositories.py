@@ -1,10 +1,17 @@
 from projects.infrastructure import models
 from projects.domain import entities
-from projects.application.interfaces import ProjectAttachmentRepository
+from projects.application.interfaces import (
+    ProjectAttachmentRepository,
+    ProjectMembershipInviteRepository,
+    ProjectMembershipRepository,
+)
 from uuid import UUID
 
+from django.contrib.auth.models import Group
 from django.core.files.base import ContentFile
 from shared.domain.entities import File
+from shared.domain.enums import Role
+from shared.domain.permissions import ProjectPermissions
 from projects.domain.enums import ProjectStatus
 from shared.infrastructure.repositories import (
     RepositoryException,
@@ -141,4 +148,76 @@ class DjangoProjectAttachmentRepository(ProjectAttachmentRepository):
                 content_type=model.content_type,
                 content_size=model.content_size,
             ),
+        )
+
+
+class DjangoProjectMembershipRepository(ProjectMembershipRepository):
+    @staticmethod
+    def get_permissions(actor_id: UUID, project_id: UUID) -> set[ProjectPermissions]:
+        """Return the project permissions granted to the actor."""
+
+        permission_names = (
+            models.ProjectMembership.objects.filter(
+                user_id=actor_id,
+                project_id=project_id,
+            )
+            .exclude(group__isnull=True)
+            .values_list("group__permissions__name", flat=True)
+        )
+
+        permissions: set[ProjectPermissions] = set()
+        for name in permission_names:
+            try:
+                permissions.add(ProjectPermissions(name))
+            except ValueError:
+                # Ignore permissions that are not declared by the project domain.
+                continue
+
+        return permissions
+
+
+class DjangoProjectMembershipInviteRepository(ProjectMembershipInviteRepository):
+    @staticmethod
+    def exists(email: str, project_id: UUID) -> bool:
+        """Check whether an invitation for this email already exists in the project."""
+
+        return models.ProjectMembershipInvite.objects.filter(
+            email__iexact=email,
+            project_id=project_id,
+        ).exists()
+
+    @staticmethod
+    def create(
+        invite: entities.ProjectMembershipInvite,
+    ) -> entities.ProjectMembershipInvite:
+        """Persist an invitation and return the stored entity."""
+
+        group = Group.objects.get(name=invite.role.value)
+
+        model = models.ProjectMembershipInvite.objects.create(
+            invited_user_id=invite.invited_user_id,
+            email=invite.email,
+            project_id=invite.project_id,
+            group=group,
+            created_by_id=invite.created_by_id,
+            expires_at=invite.expires_at,
+        )
+
+        return DjangoProjectMembershipInviteRepository._to_entity(model=model)
+
+    @staticmethod
+    def _to_entity(
+        model: models.ProjectMembershipInvite,
+    ) -> entities.ProjectMembershipInvite:
+        """Parse orm-like object to domain entity"""
+
+        return entities.ProjectMembershipInvite(
+            id=model.id,
+            project_id=model.project_id,  # type: ignore[arg-type]
+            invited_user_id=model.invited_user_id,  # type: ignore[arg-type]
+            email=model.email,
+            role=Role(model.group.name),
+            created_by_id=model.created_by_id,  # type: ignore[arg-type]
+            created_at=model.created_at,
+            expires_at=model.expires_at,
         )

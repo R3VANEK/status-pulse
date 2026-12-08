@@ -5,7 +5,7 @@ from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
 from accounts.domain.exceptions import InvalidCredentialsException
-from accounts.infrastructure.models import User as UserModel
+from accounts.infrastructure.factories import UserFactory
 
 URL = "/api/auth/login"
 PAYLOAD = {"email": "jan@example.com", "password": "Very-Strong-Pass-1"}
@@ -14,9 +14,7 @@ USE_CASE = "accounts.presentation.views.log_in_user.UseCase.execute"
 
 class LoginEndpointTests(APITestCase):
     def test_returns_token_pair_for_valid_credentials(self) -> None:
-        user = UserModel.objects.create_user(
-            email=PAYLOAD["email"], password=PAYLOAD["password"]
-        )
+        user = UserFactory(email=PAYLOAD["email"], password=PAYLOAD["password"])
 
         response = self.client.post(URL, PAYLOAD, format="json")
 

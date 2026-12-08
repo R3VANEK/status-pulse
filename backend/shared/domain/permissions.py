@@ -1,7 +1,6 @@
 from enum import StrEnum
 from typing import Final
 
-from django.core.exceptions import ImproperlyConfigured
 from shared.domain.enums import Role
 
 
@@ -42,7 +41,7 @@ def validate_role_permissions() -> None:
         role.value if isinstance(role, Role) else str(role) for role in ROLE_PERMISSIONS
     }
     if provided_roles != known_roles:
-        raise ImproperlyConfigured(
+        raise ValueError(
             "ROLE_PERMISSIONS keys must match Role exactly. "
             f"missing={sorted(known_roles - provided_roles)} "
             f"unknown={sorted(provided_roles - known_roles)}"

@@ -37,6 +37,12 @@ class DjangoUserRepository(UserRepository):
             return None
         return self._to_entity(model)
 
+    def get_by_email(self, email: Email) -> User | None:
+        model = UserModel.objects.filter(email__iexact=email.value).first()
+        if model is None:
+            return None
+        return self._to_entity(model)
+
     @staticmethod
     def _to_entity(model: UserModel) -> User:
         return User(

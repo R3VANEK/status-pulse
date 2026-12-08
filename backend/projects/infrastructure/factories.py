@@ -12,7 +12,13 @@ from django.utils import timezone
 from factory.django import DjangoModelFactory
 from faker import Factory as FakerFactory
 
-from projects.infrastructure.models import Project, ProjectAttachment, ProjectMembership
+from projects.infrastructure.models import (
+    Project,
+    ProjectAttachment,
+    ProjectMembership,
+    ProjectMembershipInvite,
+)
+from shared.domain.enums import Role
 from shared.infrastructure.models import instance_hash_path
 from accounts.infrastructure.factories import UserFactory
 from django.contrib.auth.models import Group
@@ -48,6 +54,18 @@ class ProjectMembershipFactory(DjangoModelFactory[ProjectMembership]):
     group = factory.LazyFunction(
         lambda: choice(list(Group.objects.all())) if Group.objects.exists() else None
     )
+
+
+class ProjectMembershipInviteFactory(DjangoModelFactory[ProjectMembershipInvite]):
+    class Meta:
+        model = ProjectMembershipInvite
+
+    invited_user = factory.SubFactory(UserFactory)
+    email = factory.LazyAttribute(lambda invite: invite.invited_user.email)
+    project = factory.SubFactory(ProjectFactory)
+    group = factory.LazyFunction(lambda: Group.objects.get(name=Role.SUPERVISOR.value))
+    created_by = factory.SubFactory(UserFactory)
+    expires_at = factory.LazyFunction(lambda: timezone.now() + timedelta(days=7))
 
 
 def _read_source_file(source: Any) -> tuple[bytes, str, str]:

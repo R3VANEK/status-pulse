@@ -281,7 +281,7 @@ path(
 Map domain exceptions to HTTP status codes in `<app>/presentation/exceptions.py`:
 
 ```py
-EXCEPTION_MAPPER: Final[dict[BaseException, int]] = {
+EXCEPTION_MAPPER: Final[dict[type[BaseException], int]] = {
     domain_exceptions.ProjectNotFoundException: status.HTTP_404_NOT_FOUND,
     domain_exceptions.ProjectAttachmentNotFoundException: status.HTTP_404_NOT_FOUND,
 }
@@ -322,9 +322,14 @@ self.assertEqual(response.data.get("details"), "Specified project was not found"
 
 Access control is **role-based (RBAC)** and **project-scoped**, with roles/permissions stored in the DB (Django `auth.Group` + `auth.Permission`) and a per-project `ProjectMembership` (`user`, `project`, `group`) linking a user to a role on a specific project
 
-`ROLE_PERMISSIONS` is the only source of truth about concrete permissions
+`ROLE_PERMISSIONS` is the only source of truth about concrete permissions. `Role`, `ProjectPermissions` and `ROLE_PERMISSIONS` live in the domain layer (`shared/domain/enums.py`, `shared/domain/permissions.py`), so business rules can check permissions without importing Django.
 
-**`permission_required(permission)`** is view decorator applied to individual view methods. Its purpose is to authorize the request before any work runs. It rejects unauthenticated users scoped for the project
+**`permission_required(permission)`** is view decorator applied to individual view methods. Its purpose is to authorize the request before any work runs. It rejects unauthenticated users scoped for the project.
+
+Permission checks happen at two levels:
+
+- **Presentation** – the `permission_required` decorator rejects the request before the use case runs.
+- **Domain** – when a domain rule depends on a permission, the entity re-checks it. For example, `ProjectMembershipInvite.create(...)` requires `ProjectPermissions.ADD_MEMBER` and raises `MissingProjectPermissionException` if the actor lacks it, so bypassing the view cannot create an unauthorized invite.
 
 ## 9. Emails
 

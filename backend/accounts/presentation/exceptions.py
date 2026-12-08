@@ -3,7 +3,7 @@ from typing import Final
 from accounts.domain import exceptions as domain_exceptions
 from rest_framework import status
 
-EXCEPTION_MAPPER: Final[dict[BaseException, int]] = {
+EXCEPTION_MAPPER: Final[dict[type[BaseException], int]] = {
     domain_exceptions.InvalidEmailException: status.HTTP_400_BAD_REQUEST,
     domain_exceptions.EmailAlreadyTakenException: status.HTTP_400_BAD_REQUEST,
     domain_exceptions.WeakPasswordException: status.HTTP_400_BAD_REQUEST,

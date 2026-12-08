@@ -1,20 +1,20 @@
 from datetime import timedelta
 from typing import Any
 
-from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from accounts.infrastructure.factories import UserFactory
 from projects.domain.enums import ProjectStatus
 from projects.infrastructure.models import Project, ProjectAttachment
 
 
 class CreateProjectEndpointTests(APITestCase):
     def setUp(self) -> None:
-        user = get_user_model().objects.create_user(
+        user = UserFactory(
             username="test-user",
             email="test@example.com",
             password="password123",

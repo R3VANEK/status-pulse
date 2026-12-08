@@ -69,3 +69,53 @@ class ProjectMembership(models.Model):
             return False
 
         return self.group.permissions.filter(name__iexact=permission).count() != 0
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                name="unique_project_members",
+                fields=["user", "project"],
+            )
+        ]
+
+
+class ProjectMembershipInvite(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+
+    invited_user = models.ForeignKey(
+        to=User, on_delete=models.CASCADE, related_name="project_invites"
+    )
+
+    email = models.EmailField()
+
+    project = models.ForeignKey(
+        to=Project, on_delete=models.CASCADE, related_name="invites"
+    )
+
+    group = models.ForeignKey(to=Group, on_delete=models.CASCADE)
+
+    created_by = models.ForeignKey(
+        to=User,
+        on_delete=models.SET_NULL,
+        related_name="created_project_invites",
+        null=True,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                name="unique_invites",
+                fields=["email", "project"],
+            ),
+            models.CheckConstraint(
+                name="no_self_invite",
+                condition=~models.Q(created_by=models.F("invited_user")),
+            ),
+            models.CheckConstraint(
+                name="expires_after_creation",
+                condition=models.Q(expires_at__gt=models.F("created_at")),
+            ),
+        ]

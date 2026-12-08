@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from dataclasses import dataclass
 from uuid import UUID
 from typing import Final
@@ -8,6 +9,8 @@ from projects.domain.exceptions import (
     IllegalProjectStateTransitionException,
 )
 from shared.domain.entities import File
+from shared.domain.enums import Role
+from shared.domain.permissions import ProjectPermissions
 
 from projects.domain import exceptions
 
@@ -84,3 +87,66 @@ class Project:
         self.attachments.remove(deleted_attachment)
 
         return deleted_attachment
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectMembershipInvite:
+    id: UUID | None
+    project_id: UUID
+    invited_user_id: UUID
+    email: str
+    role: Role
+    created_by_id: UUID
+    created_at: datetime
+    expires_at: datetime
+
+    @staticmethod
+    def ensure_actor_can_invite(
+        actor_permissions: Collection[ProjectPermissions],
+    ) -> None:
+        """Domain-level guard mirroring the presentation authorization check."""
+
+        if ProjectPermissions.ADD_MEMBER not in actor_permissions:
+            raise exceptions.MissingProjectPermissionException(
+                ProjectPermissions.ADD_MEMBER
+            )
+
+    @classmethod
+    def create(
+        cls,
+        *,
+        project: Project,
+        actor_id: UUID,
+        actor_permissions: Collection[ProjectPermissions],
+        invited_user_id: UUID,
+        email: str,
+        role: Role,
+        now: datetime,
+        expires_at: datetime,
+    ) -> "ProjectMembershipInvite":
+        """Build a new invitation after applying the invitation business rules."""
+
+        cls.ensure_actor_can_invite(actor_permissions=actor_permissions)
+
+        if project.id is None:
+            raise ValueError("Cannot invite to a project without an id.")
+
+        if project.status == ProjectStatus.COMPLETED:
+            raise exceptions.ClosedProjectException(action="inviting a member")
+
+        if actor_id == invited_user_id:
+            raise exceptions.SelfProjectInviteException()
+
+        if expires_at <= now:
+            raise exceptions.InvalidProjectInviteExpirationException()
+
+        return cls(
+            id=None,
+            project_id=project.id,
+            invited_user_id=invited_user_id,
+            email=email,
+            role=role,
+            created_by_id=actor_id,
+            created_at=now,
+            expires_at=expires_at,
+        )
