@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from shared.domain.exceptions import DomainException
 
 
@@ -34,6 +36,6 @@ class InvalidTokenException(AccountsException):
 
 
 class UserNotFoundException(AccountsException):
-    def __init__(self, user_id: int) -> None:
+    def __init__(self, user_id: UUID) -> None:
         super().__init__(f"User with id {user_id} does not exist.")
         self.user_id = user_id

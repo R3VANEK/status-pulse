@@ -31,6 +31,12 @@ services:
     env_file:
       - .env
 
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
   api:
     build:
       context: .
@@ -43,6 +49,7 @@ services:
     depends_on:
       - db
       - s3
+      - mailpit
     env_file:
       - .env
     environment:

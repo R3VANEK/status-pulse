@@ -1,0 +1,6 @@
+{% block preheader %}{% endblock %}
+
+{% block content %}{% endblock %}
+
+--
+{% block footer %}This message was sent by StatusPulse. If you weren't expecting it, you can safely ignore it. Please do not reply to it{% endblock %}

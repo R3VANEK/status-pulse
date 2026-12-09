@@ -10,6 +10,7 @@ from accounts.domain.entities import User
 from accounts.domain.exceptions import InvalidTokenException, WeakPasswordException
 from accounts.domain.value_objects import Email
 from faker import Faker
+from uuid import uuid4
 
 fake = Faker()
 
@@ -24,7 +25,7 @@ class InMemoryUserRepository(UserRepository):
 
     def create(self, email: Email, password: str) -> User:
         user = User(
-            id=len(self.users) + 1,
+            id=uuid4(),
             email=email,
             username=fake.user_name(),
             first_name=fake.first_name(),
@@ -39,6 +40,9 @@ class InMemoryUserRepository(UserRepository):
         if self.passwords.get(email.value) != password:
             return None
         return self.users[email.value]
+
+    def get_by_email(self, email: Email) -> User | None:
+        return self.users.get(email.value)
 
 
 class MinLengthPasswordPolicy(PasswordPolicy):

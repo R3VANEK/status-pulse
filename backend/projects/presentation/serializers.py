@@ -2,6 +2,7 @@ from datetime import datetime
 
 from django.utils import timezone
 from rest_framework import serializers
+from shared.domain.enums import Role
 
 
 class TimezoneAwareDateTimeField(serializers.DateTimeField):
@@ -24,3 +25,10 @@ class CreateProjectRequestSerializer(serializers.Serializer):
         default=None,
     )
     deadline = TimezoneAwareDateTimeField()
+
+
+class ProjectMemberInviteSerializer(serializers.Serializer):
+    """Request body for inviting new project member."""
+
+    email = serializers.EmailField(max_length=120)
+    role = serializers.ChoiceField(choices=Role)

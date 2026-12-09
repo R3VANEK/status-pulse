@@ -1,7 +1,13 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
-from projects.domain.entities import ProjectAttachment, Project
+from projects.domain.entities import (
+    ProjectAttachment,
+    Project,
+    ProjectMembershipInvite,
+)
 from shared.domain.entities import File
+from shared.domain.enums import Role
+from shared.domain.permissions import ProjectPermissions
 from typing import Any
 from shared.infrastructure.repositories import RepositoryExceptionWrapper
 
@@ -44,4 +50,43 @@ class ProjectRepository(ABC, metaclass=RepositoryExceptionWrapper):
     @staticmethod
     @abstractmethod
     def _to_entity(model: Any) -> Project:
+        """Parse orm-like object to domain entity"""
+
+
+class ProjectMembershipRepository(ABC, metaclass=RepositoryExceptionWrapper):
+    @staticmethod
+    @abstractmethod
+    def get_permissions(actor_id: UUID, project_id: UUID) -> set[ProjectPermissions]:
+        """Return the project permissions granted to the actor."""
+
+    @staticmethod
+    @abstractmethod
+    def create(user_id: UUID, project_id: UUID, role: Role) -> None:
+        """Create a membership granting the user the given role in the project."""
+
+
+class ProjectMembershipInviteRepository(ABC, metaclass=RepositoryExceptionWrapper):
+    @staticmethod
+    @abstractmethod
+    def exists(email: str, project_id: UUID) -> bool:
+        """Check whether an invitation for this email already exists in the project."""
+
+    @staticmethod
+    @abstractmethod
+    def get(project_id: UUID, invite_id: UUID) -> ProjectMembershipInvite | None:
+        """Return the invitation with this id within the project, otherwise None."""
+
+    @staticmethod
+    @abstractmethod
+    def create(invite: ProjectMembershipInvite) -> ProjectMembershipInvite:
+        """Persist an invitation and return the stored entity."""
+
+    @staticmethod
+    @abstractmethod
+    def delete(project_id: UUID, invite_id: UUID) -> int:
+        """Delete an invitation and return the number of deleted rows."""
+
+    @staticmethod
+    @abstractmethod
+    def _to_entity(model: Any) -> ProjectMembershipInvite:
         """Parse orm-like object to domain entity"""

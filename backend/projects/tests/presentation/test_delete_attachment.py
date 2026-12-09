@@ -1,13 +1,13 @@
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
-from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from accounts.infrastructure.factories import UserFactory
 from projects.application.use_cases import delete_attachment
 from projects.domain.enums import ProjectStatus
 from projects.infrastructure.factories import (
@@ -15,7 +15,8 @@ from projects.infrastructure.factories import (
     ProjectFactory,
     ProjectMembershipFactory,
 )
-from projects.infrastructure.models import ProjectAttachment, ProjectMembership
+from projects.infrastructure.models import ProjectAttachment
+from shared.domain.enums import Role
 from shared.presentation.permissions.helpers import populate_permissions
 from shared.tests.base import S3BaseTest
 
@@ -24,10 +25,10 @@ class DeleteAttachmentEndpointS3IntegrationTests(APITestCase, S3BaseTest):
     def setUp(self) -> None:
         super().setUp()
         populate_permissions()
-        ProjectMembership.objects.create(
+        ProjectMembershipFactory(
             user=self.user,
             project=self.project,
-            group=Group.objects.get(name="Supervisor"),
+            group=Group.objects.get(name=Role.SUPERVISOR.value),
         )
 
     def get_url(self, project_id: UUID, attachment_id: UUID) -> str:
@@ -81,7 +82,7 @@ class DeleteAttachmentEndpointValidationTests(APITestCase):
     def setUp(self) -> None:
         populate_permissions()
 
-        self.user = get_user_model().objects.create_user(
+        self.user = UserFactory(
             username="test-user",
             email="test@example.com",
             password="password123",
@@ -89,10 +90,10 @@ class DeleteAttachmentEndpointValidationTests(APITestCase):
         self.client.force_authenticate(self.user)
         self.project = ProjectFactory(status=ProjectStatus.PLANNED)
 
-        ProjectMembership.objects.create(
+        ProjectMembershipFactory(
             user=self.user,
             project=self.project,
-            group=Group.objects.get(name="Supervisor"),
+            group=Group.objects.get(name=Role.SUPERVISOR.value),
         )
 
     def get_url(self, project_id: UUID, attachment_id: UUID) -> str:
@@ -108,7 +109,7 @@ class DeleteAttachmentEndpointValidationTests(APITestCase):
 
         user_with_random_membership = ProjectMembershipFactory().user
 
-        user_without_membership = get_user_model().objects.create_user(
+        user_without_membership = UserFactory(
             username="no-membership-user",
             email="no-membership@example.com",
             password="password123",

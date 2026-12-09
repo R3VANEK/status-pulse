@@ -74,7 +74,10 @@ ROOT_URLCONF = "statusPulse.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [
+            BASE_DIR / "shared" / "presentation" / "emails" / "templates",
+            BASE_DIR / "projects" / "presentation" / "emails" / "templates",
+        ],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -101,6 +104,11 @@ AUTHENTICATION_BACKENDS = [
     # allauth login, e.g. by email
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "mailpit")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "1025"))
+EMAIL_USE_TLS = False
 
 
 # Database
@@ -162,6 +170,16 @@ CORS_ALLOWED_ORIGINS = [
 
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@admin.pl")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin")
+
+# frontend settings
+# Base URL of the frontend application, used to build links in outgoing emails.
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+
+# projects app settings
+# How many days a project membership invitation stays valid.
+PROJECT_INVITE_EXPIRATION_DAYS = int(
+    os.environ.get("PROJECT_INVITE_EXPIRATION_DAYS", "7")
+)
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
