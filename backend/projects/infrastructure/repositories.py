@@ -175,6 +175,18 @@ class DjangoProjectMembershipRepository(ProjectMembershipRepository):
 
         return permissions
 
+    @staticmethod
+    def create(user_id: UUID, project_id: UUID, role: Role) -> None:  # type: ignore
+        """Create a membership granting the user the given role in the project."""
+
+        group = Group.objects.get(name=role.value)
+
+        models.ProjectMembership.objects.create(
+            user_id=user_id,
+            project_id=project_id,
+            group=group,
+        )
+
 
 class DjangoProjectMembershipInviteRepository(ProjectMembershipInviteRepository):
     @staticmethod
@@ -185,6 +197,22 @@ class DjangoProjectMembershipInviteRepository(ProjectMembershipInviteRepository)
             email__iexact=email,
             project_id=project_id,
         ).exists()
+
+    @staticmethod
+    def get(
+        project_id: UUID, invite_id: UUID
+    ) -> entities.ProjectMembershipInvite | None:  # type: ignore
+        """Return the invitation with this id within the project, otherwise None."""
+
+        try:
+            invite = models.ProjectMembershipInvite.objects.get(
+                id=invite_id,
+                project_id=project_id,
+            )
+        except models.ProjectMembershipInvite.DoesNotExist:
+            return None
+
+        return DjangoProjectMembershipInviteRepository._to_entity(invite)
 
     @staticmethod
     def create(
@@ -204,6 +232,15 @@ class DjangoProjectMembershipInviteRepository(ProjectMembershipInviteRepository)
         )
 
         return DjangoProjectMembershipInviteRepository._to_entity(model=model)
+
+    @staticmethod
+    def delete(project_id: UUID, invite_id: UUID) -> int:  # type: ignore
+        """Delete an invitation and return the number of deleted rows."""
+
+        return models.ProjectMembershipInvite.objects.filter(
+            id=invite_id,
+            project_id=project_id,
+        ).delete()[0]
 
     @staticmethod
     def _to_entity(

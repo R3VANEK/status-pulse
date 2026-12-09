@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from accounts.infrastructure.repositories import DjangoUserRepository
 from projects.application.use_cases import (
+    accept_invite,
     delete_attachment,
     download_attachment,
     upload_attachment,
@@ -188,7 +189,7 @@ class ProjectAttachmentDetailView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class ProjectMemberInviteView(APIView):
+class ProjectMemberInviteGeneralView(APIView):
     @permission_required(ProjectPermissions.ADD_MEMBER)
     @extend_schema(request=ProjectMemberInviteSerializer)
     def post(
@@ -225,6 +226,35 @@ class ProjectMemberInviteView(APIView):
 
         # If no errors were raised that means we either found user with email and sent it
         # or not and do not leak such information
+        return Response(
+            {"ok": True},
+            status=status.HTTP_200_OK,
+        )
+
+
+class ProjectMemberInviteView(APIView):
+    @extend_schema(request=None)
+    def post(
+        self,
+        request: Request,
+        project_id: UUID,
+        invite_id: UUID,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Response:
+        """Accept an existing project membership invitation."""
+
+        command = accept_invite.Command(
+            project_id=project_id,
+            invite_id=invite_id,
+        )
+        use_case = accept_invite.UseCase(
+            memberships=DjangoProjectMembershipRepository,
+            invites=DjangoProjectMembershipInviteRepository,
+        )
+
+        use_case.execute(command)
+
         return Response(
             {"ok": True},
             status=status.HTTP_200_OK,

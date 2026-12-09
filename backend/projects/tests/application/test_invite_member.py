@@ -51,6 +51,10 @@ class FakeProjectMembershipRepository(ProjectMembershipRepository):
     def get_permissions(actor_id: UUID, project_id: UUID) -> set[ProjectPermissions]:
         return FakeProjectMembershipRepository.permissions
 
+    @staticmethod
+    def create(user_id: UUID, project_id: UUID, role: Role) -> None:
+        raise NotImplementedError
+
 
 class FakeProjectMembershipInviteRepository(ProjectMembershipInviteRepository):
     invites: list[ProjectMembershipInvite] = []
@@ -61,10 +65,18 @@ class FakeProjectMembershipInviteRepository(ProjectMembershipInviteRepository):
         return FakeProjectMembershipInviteRepository.existing
 
     @staticmethod
+    def get(project_id: UUID, invite_id: UUID) -> ProjectMembershipInvite | None:
+        raise NotImplementedError
+
+    @staticmethod
     def create(invite: ProjectMembershipInvite) -> ProjectMembershipInvite:
         saved = replace(invite, id=uuid4())
         FakeProjectMembershipInviteRepository.invites.append(saved)
         return saved
+
+    @staticmethod
+    def delete(project_id: UUID, invite_id: UUID) -> int:
+        raise NotImplementedError
 
     @staticmethod
     def _to_entity(model: object) -> ProjectMembershipInvite:

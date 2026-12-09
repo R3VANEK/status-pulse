@@ -27,6 +27,13 @@ class ProjectNotFoundException(DomainException):
         super().__init__("Specified project was not found")
 
 
+class ProjectInviteNotFoundException(DomainException):
+    """Raised when no matching, non-expired project invitation was found."""
+
+    def __init__(self):
+        super().__init__("Specified project invitation was not found")
+
+
 class ProjectAttachmentNotFoundException(DomainException):
     """Raised when no project attachment was found."""
 

@@ -111,6 +111,12 @@ class ProjectMembershipInvite:
                 ProjectPermissions.ADD_MEMBER
             )
 
+    def ensure_can_be_accepted(self, *, now: datetime) -> None:
+        """Reject invitations that have already expired."""
+
+        if self.expires_at <= now:
+            raise exceptions.ProjectInviteNotFoundException()
+
     @classmethod
     def create(
         cls,
