@@ -1,18 +1,23 @@
+from collections.abc import Collection
 from projects.infrastructure import models
 from projects.domain import entities
 from projects.application.interfaces import (
     ProjectAttachmentRepository,
     ProjectMembershipInviteRepository,
     ProjectMembershipRepository,
+    TaskRepository,
 )
 from uuid import UUID
 
 from django.contrib.auth.models import Group
 from django.core.files.base import ContentFile
+from django.db.models import Q
+from accounts.domain.entities import User
+from accounts.domain.value_objects import Email
 from shared.domain.entities import File
 from shared.domain.enums import Role
 from shared.domain.permissions import ProjectPermissions
-from projects.domain.enums import ProjectStatus
+from projects.domain.enums import ProjectStatus, TaskStatus
 from shared.infrastructure.repositories import (
     RepositoryException,
     TooManyRecordsReturnedException,
@@ -75,6 +80,72 @@ class DjangoProjectRepository(ProjectRepository):
             deadline=model.deadline,
             created_at=model.created_at,
             attachments=entity_attachments,
+        )
+
+
+class DjangoTaskRepository(TaskRepository):
+    @staticmethod
+    def list(
+        actor_id: UUID,
+        project_id: UUID,
+        statuses: Collection[TaskStatus] | None,
+        search: str | None,
+        offset: int,
+        limit: int,
+    ) -> tuple[list[entities.Task], int]:  # type: ignore
+        """Return one page of tasks in the project and the total number of matches."""
+
+        tasks = models.Task.objects.filter(
+            project_id=project_id,
+            project__members__user_id=actor_id,
+        )
+
+        if statuses:
+            tasks = tasks.filter(status__in=[status.value for status in statuses])
+
+        if search:
+            tasks = tasks.filter(
+                Q(name__icontains=search) | Q(description__icontains=search)
+            )
+
+        total_count = tasks.count()
+        page = tasks.select_related("assigned_to", "created_by").order_by(
+            "-created_at", "-id"
+        )[offset : offset + limit]
+
+        return (
+            [DjangoTaskRepository._to_entity(model=model) for model in page],
+            total_count,
+        )
+
+    @staticmethod
+    def _to_entity(model: models.Task) -> entities.Task:
+        """Parse orm-like object to domain entity"""
+
+        return entities.Task(
+            id=model.id,
+            name=model.name,
+            description=model.description,
+            status=TaskStatus(model.status),
+            deadline=model.deadline,
+            assigned_to=DjangoTaskRepository._to_user(model.assigned_to),
+            created_by=DjangoTaskRepository._to_user(model.created_by),
+            created_at=model.created_at,
+        )
+
+    @staticmethod
+    def _to_user(model: models.User | None) -> User | None:
+        if model is None:
+            return None
+
+        return User(
+            id=model.id,
+            email=Email(model.email),
+            username=model.username,
+            first_name=model.first_name,
+            surname=model.surname,
+            phone_number=model.phone_number or "",
+            is_active=model.is_active,
         )
 
 

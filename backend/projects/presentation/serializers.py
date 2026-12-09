@@ -1,8 +1,13 @@
 from datetime import datetime
+from uuid import UUID
 
 from django.utils import timezone
 from rest_framework import serializers
+from projects.domain.enums import TaskStatus
 from shared.domain.enums import Role
+from shared.presentation.pagination.offset_limit import (
+    Serializer as OffsetLimitPaginationSerializer,
+)
 
 
 class TimezoneAwareDateTimeField(serializers.DateTimeField):
@@ -32,3 +37,46 @@ class ProjectMemberInviteSerializer(serializers.Serializer):
 
     email = serializers.EmailField(max_length=120)
     role = serializers.ChoiceField(choices=Role)
+
+
+class TaskSerializer(OffsetLimitPaginationSerializer):
+    """Query parameters for listing project tasks."""
+
+    project_id = serializers.UUIDField()
+    statuses = serializers.MultipleChoiceField(
+        choices=TaskStatus,
+        required=False,
+        default=None,
+    )
+    search = serializers.CharField(
+        max_length=200,
+        required=False,
+        allow_blank=True,
+        default=None,
+    )
+
+
+class TaskResponseSerializer(serializers.Serializer):
+    """Task returned by the project task listing endpoint."""
+
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    description = serializers.CharField(allow_null=True)
+    status = serializers.SerializerMethodField()
+    deadline = serializers.DateTimeField()
+    assigned_to = serializers.SerializerMethodField()
+    created_by = serializers.SerializerMethodField()
+    created_at = serializers.DateTimeField()
+
+    def get_status(self, task: object) -> str:
+        return getattr(task, "status").value
+
+    def get_assigned_to(self, task: object) -> str | None:
+        user = getattr(task, "assigned_to", None)
+        user_id: UUID | None = getattr(user, "id", None)
+        return str(user_id) if user_id is not None else None
+
+    def get_created_by(self, task: object) -> str | None:
+        user = getattr(task, "created_by", None)
+        user_id: UUID | None = getattr(user, "id", None)
+        return str(user_id) if user_id is not None else None

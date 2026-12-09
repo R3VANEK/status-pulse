@@ -1,10 +1,13 @@
 from abc import ABC, abstractmethod
+from collections.abc import Collection
 from uuid import UUID
 from projects.domain.entities import (
     ProjectAttachment,
     Project,
     ProjectMembershipInvite,
+    Task,
 )
+from projects.domain.enums import TaskStatus
 from shared.domain.entities import File
 from shared.domain.enums import Role
 from shared.domain.permissions import ProjectPermissions
@@ -63,6 +66,25 @@ class ProjectMembershipRepository(ABC, metaclass=RepositoryExceptionWrapper):
     @abstractmethod
     def create(user_id: UUID, project_id: UUID, role: Role) -> None:
         """Create a membership granting the user the given role in the project."""
+
+
+class TaskRepository(ABC, metaclass=RepositoryExceptionWrapper):
+    @staticmethod
+    @abstractmethod
+    def list(
+        actor_id: UUID,
+        project_id: UUID,
+        statuses: Collection[TaskStatus] | None,
+        search: str | None,
+        offset: int,
+        limit: int,
+    ) -> tuple[list[Task], int]:
+        """Return one page of tasks in the project and the total number of matches."""
+
+    @staticmethod
+    @abstractmethod
+    def _to_entity(model: Any) -> Task:
+        """Parse orm-like object to domain entity"""
 
 
 class ProjectMembershipInviteRepository(ABC, metaclass=RepositoryExceptionWrapper):
