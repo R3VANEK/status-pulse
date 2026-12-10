@@ -1,16 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ProgramsList } from "../components/ProgramsList";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  component: IndexComponent,
+  beforeLoad: () => {
+    throw redirect({ to: "/projects" });
+  },
 });
-
-function IndexComponent() {
-  return (
-    <div className="p-2">
-      <h1 className="text-blue text-3xl font-bold">Status Pulse</h1>
-
-      <ProgramsList />
-    </div>
-  );
-}
