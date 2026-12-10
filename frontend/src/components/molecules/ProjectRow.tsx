@@ -2,6 +2,7 @@ import type { Project } from "../../types/project";
 import { ProjectIcon } from "../atoms/ProjectIcon";
 import { StatusBadge } from "../atoms/StatusBadge";
 import { ActionsMenu } from "./ActionsMenu";
+import { Link } from "@tanstack/react-router";
 
 const CELL_CLASS = "border-y border-line bg-surface-raised px-4 py-4";
 
@@ -16,7 +17,13 @@ export function ProjectRow({ project }: ProjectRowProps) {
         <div className="flex items-center gap-4">
           <ProjectIcon />
           <div>
-            <p className="text-fg text-sm font-semibold">{project.name}</p>
+            <Link
+              to="/projects/$projectId"
+              params={{ projectId: project.id }}
+              className="text-fg hover:text-primary text-sm font-semibold"
+            >
+              {project.name}
+            </Link>
             <p className="text-fg-muted mt-1 text-xs">
               {project.category} • {project.code}
             </p>
