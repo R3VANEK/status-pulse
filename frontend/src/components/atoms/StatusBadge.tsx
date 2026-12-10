@@ -1,9 +1,10 @@
 import { PROJECT_STATUS_LABELS, type ProjectStatus } from "../../types/project";
+import { Badge, type BadgeTone } from "./Badge";
 
-const STATUS_CLASSES: Record<ProjectStatus, string> = {
-  planned: "bg-primary-soft text-on-primary-soft",
-  in_progress: "bg-primary-soft text-on-primary-soft",
-  completed: "bg-success-soft text-on-success-soft",
+const STATUS_TONES: Record<ProjectStatus, BadgeTone> = {
+  planned: "primary",
+  in_progress: "primary",
+  completed: "success",
 };
 
 type StatusBadgeProps = {
@@ -12,10 +13,6 @@ type StatusBadgeProps = {
 
 export function StatusBadge({ status }: StatusBadgeProps) {
   return (
-    <span
-      className={`inline-flex h-7 items-center rounded-full px-3 text-xs font-semibold ${STATUS_CLASSES[status]}`}
-    >
-      {PROJECT_STATUS_LABELS[status]}
-    </span>
+    <Badge tone={STATUS_TONES[status]}>{PROJECT_STATUS_LABELS[status]}</Badge>
   );
 }
