@@ -17,7 +17,9 @@ from projects.infrastructure.models import (
     ProjectAttachment,
     ProjectMembership,
     ProjectMembershipInvite,
+    Task,
 )
+from projects.domain.enums import TaskStatus
 from shared.domain.enums import Role
 from shared.infrastructure.models import instance_hash_path
 from accounts.infrastructure.factories import UserFactory
@@ -43,6 +45,25 @@ class ProjectFactory(DjangoModelFactory[Project]):
     )
 
     status = factory.LazyFunction(lambda: choice(list(Project.ProjectStatusChoices)))
+
+
+class TaskFactory(DjangoModelFactory[Task]):
+    class Meta:
+        model = Task
+
+    id = factory.LazyFunction(uuid4)  # type: ignore
+
+    name = factory.LazyFunction(lambda: faker.sentence(nb_words=4).rstrip(".")[:120])
+    description = factory.LazyFunction(
+        lambda: faker.text(max_nb_chars=200) if random() <= 0.7 else None
+    )
+    status = factory.LazyFunction(lambda: choice(list(TaskStatus)).value)
+    deadline = factory.LazyFunction(
+        lambda: timezone.now() + timedelta(days=random() * 30)
+    )
+    project = factory.SubFactory(ProjectFactory)
+    assigned_to = factory.SubFactory(UserFactory)
+    created_by = factory.SubFactory(UserFactory)
 
 
 class ProjectMembershipFactory(DjangoModelFactory[ProjectMembership]):

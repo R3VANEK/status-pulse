@@ -1,7 +1,7 @@
 from datetime import datetime
 from shared.domain.exceptions import DomainException
 from shared.domain.permissions import ProjectPermissions
-from projects.domain.enums import ProjectStatus
+from projects.domain.enums import ProjectStatus, TaskStatus
 
 
 class InvalidProjectDeadlineException(DomainException):
@@ -79,3 +79,17 @@ class InvalidProjectInviteExpirationException(DomainException):
 
     def __init__(self) -> None:
         super().__init__("Invitation expiration must be in the future")
+
+
+class InvalidTaskDeadlineException(DomainException):
+    def __init__(self, deadline: datetime, created_at: datetime) -> None:
+        super().__init__(
+            f"Task's deadline of {deadline} can't be earlier than its created_at timestamp {created_at}"
+        )
+
+
+class IllegalTaskStateTransitionException(DomainException):
+    def __init__(self, current_status: TaskStatus, desired_status: TaskStatus) -> None:
+        super().__init__(
+            f"Transition from task's current status of {current_status} to {desired_status} is illegal"
+        )

@@ -1,7 +1,7 @@
 from uuid import uuid4
 from django.db import models
 from django.utils import timezone
-from projects.domain.enums import ProjectStatus
+from projects.domain.enums import ProjectStatus, TaskStatus
 from shared.infrastructure.models import Attachment
 from accounts.infrastructure.models import User
 from django.contrib.auth.models import Group
@@ -117,5 +117,40 @@ class ProjectMembershipInvite(models.Model):
             models.CheckConstraint(
                 name="expires_after_creation",
                 condition=models.Q(expires_at__gt=models.F("created_at")),
+            ),
+        ]
+
+
+class Task(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+
+    TaskStatusChoices = models.TextChoices(
+        "TaskChoices",
+        [(status.name, status.value) for status in TaskStatus],
+    )
+
+    name = models.CharField(max_length=120)
+    description = models.TextField(max_length=1000, null=True)
+    status = models.CharField(max_length=20, choices=TaskStatusChoices)
+    deadline = models.DateTimeField()
+
+    project = models.ForeignKey(
+        to=Project, on_delete=models.CASCADE, related_name="tasks"
+    )
+
+    assigned_to = models.ForeignKey(
+        to=User, on_delete=models.SET_NULL, null=True, related_name="assigned_tasks"
+    )
+    created_by = models.ForeignKey(
+        to=User, on_delete=models.SET_NULL, null=True, related_name="created_tasks"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                name="task_deadline_after_creation",
+                condition=models.Q(deadline__gte=models.F("created_at")),
             ),
         ]

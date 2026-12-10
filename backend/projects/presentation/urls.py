@@ -18,6 +18,11 @@ urlpatterns = [
         name="project-create",
     ),
     path(
+        "tasks",
+        view=views.TaskGeneralView.as_view(),
+        name="tasks",
+    ),
+    path(
         "<uuid:project_id>/members/invite",
         view=views.ProjectMemberInviteGeneralView.as_view(),
         name="project-invite",

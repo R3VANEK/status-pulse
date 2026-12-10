@@ -19,6 +19,7 @@ from projects.application.use_cases import (
     upload_attachment,
     create_project,
     invite_member,
+    list_tasks,
 )
 from projects.domain.value_objects import MAX_ATTACHMENT_FILE_SIZE_BYTES
 from projects.infrastructure.repositories import (
@@ -26,10 +27,13 @@ from projects.infrastructure.repositories import (
     DjangoProjectMembershipInviteRepository,
     DjangoProjectMembershipRepository,
     DjangoProjectRepository,
+    DjangoTaskRepository,
 )
 from projects.presentation.serializers import (
     CreateProjectRequestSerializer,
     ProjectMemberInviteSerializer,
+    TaskResponseSerializer,
+    TaskSerializer,
 )
 from shared.domain.permissions import ProjectPermissions
 from shared.presentation.permissions.helpers import permission_required
@@ -257,5 +261,50 @@ class ProjectMemberInviteView(APIView):
 
         return Response(
             {"ok": True},
+            status=status.HTTP_200_OK,
+        )
+
+
+class TaskGeneralView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(parameters=[TaskSerializer])
+    def get(
+        self,
+        request: Request,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Response:
+        """List tasks of a project using offset/limit pagination."""
+
+        serializer = TaskSerializer(data=request.query_params)
+
+        if not serializer.is_valid():
+            return Response(
+                status=status.HTTP_400_BAD_REQUEST,
+                data={"details": serializer.errors},
+            )
+
+        command = list_tasks.Command(
+            actor_id=request.user.id,
+            project_id=serializer.validated_data["project_id"],
+            statuses=serializer.validated_data["statuses"],
+            search=serializer.validated_data["search"],
+            offset=serializer.validated_data["offset"],
+            limit=serializer.validated_data["limit"],
+        )
+        use_case = list_tasks.UseCase(
+            projects=DjangoProjectRepository,
+            tasks=DjangoTaskRepository,
+        )
+        result = use_case.execute(command)
+
+        return Response(
+            {
+                "offset": result.offset,
+                "limit": result.limit,
+                "total_count": result.total_count,
+                "data": TaskResponseSerializer(result.data, many=True).data,
+            },
             status=status.HTTP_200_OK,
         )
