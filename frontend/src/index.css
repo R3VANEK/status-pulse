@@ -52,6 +52,10 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+
+  [data-sonner-toast][data-type="error"] [data-icon] {
+    @apply text-red-500;
+  }
 }
 
 :root {
