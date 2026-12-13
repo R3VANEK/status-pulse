@@ -1,11 +1,14 @@
 import { PROJECT_STATUS_LABELS, type Project } from "../../types/project";
-import { SearchInput } from "../atoms/SearchInput";
-import { Pagination } from "../molecules/Pagination";
 import { ProjectRow } from "../molecules/ProjectRow";
+import { DataPanel } from "./DataPanel";
 
 const PAGE_SIZE = 4;
 
 const COLUMNS = ["Project", "Status", "Team", "Tasks"];
+
+const STATUS_OPTIONS = Object.entries(PROJECT_STATUS_LABELS).map(
+  ([value, label]) => ({ value, label }),
+);
 
 type ProjectsTableProps = {
   projects: Project[];
@@ -13,37 +16,18 @@ type ProjectsTableProps = {
 };
 
 export function ProjectsTable({ projects, total }: ProjectsTableProps) {
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
   return (
-    <section className="border-line bg-surface rounded-card border p-6">
-      <h2 className="text-fg text-lg font-bold">All projects</h2>
-      <p className="text-fg-muted mt-1 text-[13px]">
-        {total} {total === 1 ? "project" : "projects"}
-      </p>
-
-      <div className="mt-7 flex items-center gap-4">
-        <SearchInput
-          placeholder="Search projects…"
-          aria-label="Search projects"
-          className="w-full max-w-112.5"
-        />
-        <select
-          aria-label="Filter by status"
-          className="border-line bg-surface text-fg rounded-control h-10.5 w-37.5 border px-4 text-xs"
-        >
-          <option value="">Status: All</option>
-          {Object.entries(PROJECT_STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="border-line mt-6 border-t" />
-
-      <table className="mt-2 w-full border-separate border-spacing-y-2.5">
+    <DataPanel
+      title="All projects"
+      subtitle={`${total} ${total === 1 ? "project" : "projects"}`}
+      searchLabel="Search projects"
+      searchPlaceholder="Search projects…"
+      filters={[{ id: "status", label: "Status", options: STATUS_OPTIONS }]}
+      shownCount={projects.length}
+      total={total}
+      pageSize={PAGE_SIZE}
+    >
+      <table className="w-full border-separate border-spacing-y-2.5">
         <thead>
           <tr>
             {COLUMNS.map((column, index) => (
@@ -66,13 +50,6 @@ export function ProjectsTable({ projects, total }: ProjectsTableProps) {
           ))}
         </tbody>
       </table>
-
-      <div className="mt-4 flex items-center justify-between">
-        <p className="text-fg-muted text-xs">
-          Showing 1–{projects.length} of {total}
-        </p>
-        <Pagination currentPage={1} totalPages={totalPages} />
-      </div>
-    </section>
+    </DataPanel>
   );
 }
