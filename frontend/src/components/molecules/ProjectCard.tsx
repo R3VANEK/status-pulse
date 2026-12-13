@@ -1,5 +1,6 @@
 import type { Project } from "../../types/project";
 import { StatusBadge } from "../atoms/StatusBadge";
+import { Link } from "@tanstack/react-router";
 
 type ProjectCardProps = {
   project: Project;
@@ -8,7 +9,13 @@ type ProjectCardProps = {
 export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <li className="border-line bg-surface rounded-xl border p-4">
-      <p className="text-fg font-medium">{project.name}</p>
+      <Link
+        to="/projects/$projectId"
+        params={{ projectId: project.id }}
+        className="text-fg hover:text-primary font-medium"
+      >
+        {project.name}
+      </Link>
       <div className="mt-3 flex items-center justify-between gap-2">
         <p className="text-fg-muted text-sm">
           {project.code} • {project.tasksDone} / {project.tasksTotal} tasks

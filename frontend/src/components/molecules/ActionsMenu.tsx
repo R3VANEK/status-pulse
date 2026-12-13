@@ -39,7 +39,7 @@ export function ActionsMenu() {
               type="button"
               role="menuitem"
               onClick={() => setIsOpen(false)}
-              className="text-fg hover:bg-surface-muted block w-full px-3 py-2 text-left text-sm"
+              className="text-fg hover:bg-primary-soft block w-full px-3 py-2 text-left text-sm"
             >
               Edit
             </button>
@@ -47,7 +47,7 @@ export function ActionsMenu() {
               type="button"
               role="menuitem"
               onClick={() => setIsOpen(false)}
-              className="text-fg hover:bg-surface-muted block w-full px-3 py-2 text-left text-sm"
+              className="text-fg hover:bg-primary-soft block w-full px-3 py-2 text-left text-sm"
             >
               Delete
             </button>

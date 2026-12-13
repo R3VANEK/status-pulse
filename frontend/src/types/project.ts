@@ -23,3 +23,9 @@ export type NewProjectInput = {
   deadline: string;
   status: ProjectStatus;
 };
+
+export type ProjectFile = {
+  id: string;
+  name: string;
+  sizeBytes: number;
+};
