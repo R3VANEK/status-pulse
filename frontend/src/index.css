@@ -20,6 +20,7 @@
   --color-on-success-soft: #2c9a66;
   --color-backdrop: #11142394;
   --color-required: #f97316;
+  --color-danger: #e5484d;
 
   --radius-control: 10px;
   --radius-card: 20px;
@@ -44,6 +45,7 @@
 
     --color-success-soft: #1f3a2c;
     --color-on-success-soft: #7fd19b;
+    --color-danger: #ff6b6b;
   }
 }
 

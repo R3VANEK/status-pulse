@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { TASK_STATUS_LABELS, type Task } from "../../types/task";
 import { SearchInput } from "../atoms/SearchInput";
+import { FilterSelect } from "../molecules/FilterSelect";
 import { Pagination } from "../molecules/Pagination";
 import { TaskRow } from "../molecules/TaskRow";
 
@@ -15,6 +17,10 @@ export function ProjectTasksSection({
   total,
 }: ProjectTasksSectionProps) {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const [statusFilter, setStatusFilter] = useState("");
+  const statusOptions = Object.entries(TASK_STATUS_LABELS).map(
+    ([value, label]) => ({ value, label }),
+  );
 
   return (
     <section>
@@ -27,17 +33,12 @@ export function ProjectTasksSection({
             aria-label="Search tasks"
             className="w-full max-w-97.5"
           />
-          <select
-            aria-label="Filter tasks by status"
-            className="text-fg-muted bg-transparent text-xs"
-          >
-            <option value="">Filter: All</option>
-            {Object.entries(TASK_STATUS_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <FilterSelect
+            label="Filter"
+            options={statusOptions}
+            value={statusFilter}
+            onChange={setStatusFilter}
+          />
         </div>
 
         <ul className="mt-4">
