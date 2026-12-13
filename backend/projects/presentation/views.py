@@ -15,6 +15,7 @@ from accounts.infrastructure.repositories import DjangoUserRepository
 from projects.application.use_cases import (
     accept_invite,
     delete_attachment,
+    delete_project,
     download_attachment,
     upload_attachment,
     create_project,
@@ -80,6 +81,29 @@ class ProjectGeneralView(APIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
+
+class ProjectDetailView(APIView):
+    @permission_required(ProjectPermissions.DELETE_PROJECT)
+    def delete(
+        self,
+        request: Request,
+        project_id: UUID,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Response:
+        """Delete a project."""
+
+        command = delete_project.Command(
+            actor_id=request.user.id,
+            project_id=project_id,
+        )
+        use_case = delete_project.UseCase(
+            projects=DjangoProjectRepository,
+        )
+        use_case.execute(command)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class ProjectAttachmentGeneralView(APIView):
