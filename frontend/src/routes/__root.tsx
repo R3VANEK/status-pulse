@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { Toaster, toast } from "sonner";
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -26,11 +27,14 @@ function RootComponent() {
             className: "font-bold",
           }}
         >
-          About
+          <button onClick={() => toast.error("My first toast")}>
+            Give me a toast
+          </button>
         </Link>
       </div>
       <hr />
       <Outlet />
+      <Toaster />
       <TanStackRouterDevtools position="bottom-right" />
     </>
   );
