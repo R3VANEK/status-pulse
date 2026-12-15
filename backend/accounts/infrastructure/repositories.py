@@ -16,11 +16,31 @@ class DjangoUserRepository(UserRepository):
             or EmailAddress.objects.filter(email__iexact=email.value).exists()
         )
 
-    def create(self, email: Email, password: str) -> User:
+    def create(
+        self,
+        email: Email,
+        password: str,
+        username: str | None = None,
+        first_name: str = "",
+        surname: str = "",
+        phone_number: str | None = None,
+    ) -> User:
         try:
             with transaction.atomic():
+                if username is None:
+                    base_username = email.value.partition("@")[0] or "user"
+                    username = base_username
+                    suffix = 1
+                    while UserModel.objects.filter(username__iexact=username).exists():
+                        username = f"{base_username}{suffix}"
+                        suffix += 1
                 model = UserModel.objects.create_user(
-                    email=email.value, password=password
+                    email=email.value,
+                    password=password,
+                    username=username,
+                    first_name=first_name,
+                    surname=surname,
+                    phone_number=phone_number,
                 )
 
                 EmailAddress.objects.create(
@@ -31,8 +51,14 @@ class DjangoUserRepository(UserRepository):
             raise EmailAlreadyTakenException(email.value) from error
         return self._to_entity(model)
 
-    def get_by_credentials(self, email: Email, password: str) -> User | None:
-        model = authenticate(request=None, username=email.value, password=password)
+    def get_by_credentials(self, identifier: str, password: str) -> User | None:
+        account = UserModel.objects.filter(email__iexact=identifier).first()
+        if account is None:
+            account = UserModel.objects.filter(username__iexact=identifier).first()
+        if account is None:
+            return None
+
+        model = authenticate(request=None, username=account.email, password=password)
         if not isinstance(model, UserModel):
             return None
         return self._to_entity(model)

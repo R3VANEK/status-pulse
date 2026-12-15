@@ -23,23 +23,42 @@ class InMemoryUserRepository(UserRepository):
     def exists_with_email(self, email: Email) -> bool:
         return email.value in self.users
 
-    def create(self, email: Email, password: str) -> User:
+    def create(
+        self,
+        email: Email,
+        password: str,
+        username: str | None = None,
+        first_name: str = "",
+        surname: str = "",
+        phone_number: str | None = None,
+    ) -> User:
         user = User(
             id=uuid4(),
             email=email,
-            username=fake.user_name(),
-            first_name=fake.first_name(),
-            surname=fake.last_name(),
-            phone_number=fake.phone_number(),
+            username=username or fake.user_name(),
+            first_name=first_name or fake.first_name(),
+            surname=surname or fake.last_name(),
+            phone_number=phone_number,
         )
         self.users[email.value] = user
         self.passwords[email.value] = password
         return user
 
-    def get_by_credentials(self, email: Email, password: str) -> User | None:
-        if self.passwords.get(email.value) != password:
+    def get_by_credentials(self, identifier: str, password: str) -> User | None:
+        account_identifier = identifier.lower() if "@" in identifier else identifier
+        user = self.users.get(account_identifier)
+        if user is None:
+            user = next(
+                (
+                    candidate
+                    for candidate in self.users.values()
+                    if candidate.username == identifier
+                ),
+                None,
+            )
+        if user is None or self.passwords.get(user.email.value) != password:
             return None
-        return self.users[email.value]
+        return user
 
     def get_by_email(self, email: Email) -> User | None:
         return self.users.get(email.value)
