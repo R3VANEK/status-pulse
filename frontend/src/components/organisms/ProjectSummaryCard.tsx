@@ -1,4 +1,5 @@
 import type { Project } from "../../types/project";
+import { Link } from "@tanstack/react-router";
 import { StatusBadge } from "../atoms/StatusBadge";
 import { ActionsMenu } from "../molecules/ActionsMenu";
 
@@ -20,10 +21,14 @@ export function ProjectSummaryCard({ project }: ProjectSummaryCardProps) {
         <p className="text-fg-muted text-xs">Team</p>
         <p className="text-fg mt-3 text-sm font-semibold">
           {project.team.join(" ")}
-          <button type="button" className="text-primary ml-3 hover:underline">
-            + Add person
-          </button>
         </p>
+        <Link
+          to="/project-members/$projectId"
+          params={{ projectId: project.id }}
+          className="text-primary mt-2 inline-block text-xs font-semibold hover:underline"
+        >
+          View members
+        </Link>
       </div>
 
       <div>
