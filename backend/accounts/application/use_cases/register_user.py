@@ -18,9 +18,13 @@ from shared.application.use_cases.base import (
 class Command(BaseCommand):
     email: str
     password: str
+    username: str | None = None
+    first_name: str = ""
+    surname: str = ""
+    phone_number: str | None = None
 
 
-class UseCase(BaseUseCase):
+class RegisterUserUseCase(BaseUseCase):
     def __init__(
         self,
         users: UserRepository,
@@ -40,5 +44,12 @@ class UseCase(BaseUseCase):
         # raises WeakPasswordException
         self._password_policy.validate(command.password, email)
 
-        user = self._users.create(email, command.password)
+        user = self._users.create(
+            email,
+            command.password,
+            username=command.username,
+            first_name=command.first_name,
+            surname=command.surname,
+            phone_number=command.phone_number,
+        )
         return self._tokens.issue_for(user)

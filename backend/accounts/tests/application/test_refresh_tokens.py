@@ -1,6 +1,9 @@
 from django.test import SimpleTestCase
 
-from accounts.application.use_cases.refresh_tokens import Command, UseCase
+from accounts.application.use_cases.refresh_tokens import (
+    Command,
+    RefreshTokensUseCase,
+)
 from accounts.domain.entities import User
 from accounts.domain.exceptions import InvalidTokenException
 from accounts.domain.value_objects import Email
@@ -20,7 +23,7 @@ class RefreshTokensTests(SimpleTestCase):
                 phone_number="531420609",
             )
         )
-        self.use_case = UseCase(tokens=self.tokens)
+        self.use_case = RefreshTokensUseCase(tokens=self.tokens)
 
     def test_returns_new_token_pair(self) -> None:
         refreshed = self.use_case.execute(Command(self.initial.refresh))

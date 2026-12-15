@@ -1,14 +1,35 @@
-import type { FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { login } from "../../api/auth";
 import { Button } from "../atoms/Button";
 import { TextInput } from "../atoms/TextInput";
 import { FormField } from "../molecules/FormField";
 import { AuthPanelLayout } from "../organisms/AuthPanelLayout";
 
 export function LoginPage() {
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const navigate = useNavigate();
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    console.log("Login form submitted");
+    setErrorMessage("");
+    const formData = new FormData(event.currentTarget);
+    setIsSubmitting(true);
+
+    try {
+      await login(
+        String(formData.get("identifier") ?? "").trim(),
+        String(formData.get("password") ?? ""),
+      );
+      await navigate({ to: "/projects" });
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Something went wrong.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -42,8 +63,14 @@ export function LoginPage() {
             </FormField>
           </div>
 
-          <Button type="submit" className="mt-5 w-full">
-            Sign in
+          {errorMessage && (
+            <p className="text-danger mt-3 text-sm" role="alert">
+              {errorMessage}
+            </p>
+          )}
+
+          <Button type="submit" className="mt-5 w-full" disabled={isSubmitting}>
+            {isSubmitting ? "Signing in…" : "Sign in"}
           </Button>
         </form>
 
