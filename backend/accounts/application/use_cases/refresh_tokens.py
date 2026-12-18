@@ -12,7 +12,7 @@ class Command(BaseCommand):
     refresh_token: str
 
 
-class UseCase(BaseUseCase):
+class RefreshTokensUseCase(BaseUseCase):
     def __init__(self, tokens: TokenService) -> None:
         self._tokens = tokens
 

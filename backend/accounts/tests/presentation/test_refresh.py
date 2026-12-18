@@ -11,7 +11,7 @@ from accounts.infrastructure.models import User as UserModel
 
 REGISTRATION_URL = "/api/auth/registration"
 URL = "/api/auth/refresh"
-USE_CASE = "accounts.presentation.views.refresh_tokens.UseCase.execute"
+USE_CASE = "accounts.presentation.views.refresh_tokens.RefreshTokensUseCase.execute"
 
 
 class RefreshEndpointTests(APITestCase):
@@ -23,7 +23,7 @@ class RefreshEndpointTests(APITestCase):
             format="json",
         )
         user = UserModel.objects.get(email="jan@example.com")
-        old_refresh = registration.data["refresh"]
+        old_refresh = registration.cookies["refresh_token"].value
         # The frontend may still send its expired access token – it must not matter.
         expired_access = AccessToken.for_user(user)
         expired_access.set_exp(from_time=timezone.now() - timedelta(hours=1))
@@ -36,9 +36,11 @@ class RefreshEndpointTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(set(response.data), {"access", "refresh"})
-        self.assertNotEqual(response.data["refresh"], old_refresh)
-        access = AccessToken(response.data["access"])
+        self.assertEqual(response.data, {"authenticated": True})
+        self.assertTrue(response.cookies["access_token"]["httponly"])
+        self.assertTrue(response.cookies["refresh_token"]["httponly"])
+        self.assertNotEqual(response.cookies["refresh_token"].value, old_refresh)
+        access = AccessToken(response.cookies["access_token"].value)
         self.assertEqual(str(access["user_id"]), str(user.pk))
 
         # Rotation: the used refresh token is blacklisted and cannot be reused.
@@ -69,6 +71,5 @@ class RefreshEndpointTests(APITestCase):
         with self.subTest(error="invalid payload"):
             response = self.client.post(URL, {}, format="json")
 
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn("details", response.data)
-            self.assertIn("required", response.data["details"])
+            self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+            self.assertEqual(response.data, {"details": "Token is invalid or expired."})
