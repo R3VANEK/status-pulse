@@ -59,6 +59,26 @@ class DjangoProjectRepository(ProjectRepository):
         return DjangoProjectRepository._to_entity(model=model)
 
     @staticmethod
+    def delete(actor_id: UUID, project_id: UUID) -> int:
+        """delete project within actor scope and return number of deleted projects"""
+
+        project_ids = list(
+            models.Project.objects.filter(id=project_id, members__user_id=actor_id)
+            .values_list("id", flat=True)
+            .distinct()
+        )
+
+        attachments = models.ProjectAttachment.objects.filter(
+            project_id__in=project_ids
+        )
+        for attachment in attachments:
+            attachment.file.delete(save=False)
+
+        models.Project.objects.filter(id__in=project_ids).delete()
+
+        return len(project_ids)
+
+    @staticmethod
     def _to_entity(model: models.Project) -> entities.Project:
         """Parse orm-like object to domain entity"""
 

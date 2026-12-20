@@ -52,6 +52,11 @@ class ProjectRepository(ABC, metaclass=RepositoryExceptionWrapper):
 
     @staticmethod
     @abstractmethod
+    def delete(actor_id: UUID, project_id: UUID) -> int:
+        """delete project within actor scope and return number of deleted projects"""
+
+    @staticmethod
+    @abstractmethod
     def _to_entity(model: Any) -> Project:
         """Parse orm-like object to domain entity"""
 
