@@ -18,12 +18,14 @@ from projects.application.use_cases import (
     download_attachment,
     upload_attachment,
     create_project,
+    get_project_details,
     invite_member,
     list_tasks,
 )
 from projects.domain.value_objects import MAX_ATTACHMENT_FILE_SIZE_BYTES
 from projects.infrastructure.repositories import (
     DjangoProjectAttachmentRepository,
+    DjangoProjectDetailsRepository,
     DjangoProjectMembershipInviteRepository,
     DjangoProjectMembershipRepository,
     DjangoProjectRepository,
@@ -31,6 +33,7 @@ from projects.infrastructure.repositories import (
 )
 from projects.presentation.serializers import (
     CreateProjectRequestSerializer,
+    ProjectDetailsResponseSerializer,
     ProjectMemberInviteSerializer,
     TaskResponseSerializer,
     TaskSerializer,
@@ -79,6 +82,33 @@ class ProjectGeneralView(APIView):
                 "deadline": result.deadline.isoformat(),
             },
             status=status.HTTP_201_CREATED,
+        )
+
+
+class ProjectDetailsView(APIView):
+    @permission_required(ProjectPermissions.VIEW_PROJECT)
+    @extend_schema(responses={200: ProjectDetailsResponseSerializer})
+    def get(
+        self,
+        request: Request,
+        project_id: UUID,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Response:
+        """Return project details: attachments, members and task completion."""
+
+        command = get_project_details.Command(
+            actor_id=request.user.id,
+            project_id=project_id,
+        )
+        use_case = get_project_details.UseCase(
+            projects=DjangoProjectDetailsRepository,
+        )
+        result = use_case.execute(command)
+
+        return Response(
+            ProjectDetailsResponseSerializer(result).data,
+            status=status.HTTP_200_OK,
         )
 
 

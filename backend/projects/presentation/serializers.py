@@ -39,6 +39,31 @@ class ProjectMemberInviteSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=Role)
 
 
+class ProjectDetailsAttachmentResponseSerializer(serializers.Serializer):
+    """Attachment metadata returned by the project details endpoint."""
+
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    size = serializers.IntegerField()
+
+
+class ProjectMemberResponseSerializer(serializers.Serializer):
+    """Member returned by the project details endpoint."""
+
+    first_name = serializers.CharField()
+    last_name = serializers.CharField()
+
+
+class ProjectDetailsResponseSerializer(serializers.Serializer):
+    """Project details returned by the project details endpoint."""
+
+    name = serializers.CharField()
+    attachments = ProjectDetailsAttachmentResponseSerializer(many=True)
+    members = ProjectMemberResponseSerializer(many=True)
+    completed_tasks = serializers.IntegerField()
+    total_tasks = serializers.IntegerField()
+
+
 class TaskSerializer(OffsetLimitPaginationSerializer):
     """Query parameters for listing project tasks."""
 
