@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Collection
 from uuid import UUID
+from projects.application.read_models import ProjectDetails
 from projects.domain.entities import (
     ProjectAttachment,
     Project,
@@ -54,6 +55,13 @@ class ProjectRepository(ABC, metaclass=RepositoryExceptionWrapper):
     @abstractmethod
     def _to_entity(model: Any) -> Project:
         """Parse orm-like object to domain entity"""
+
+
+class ProjectDetailsRepository(ABC, metaclass=RepositoryExceptionWrapper):
+    @staticmethod
+    @abstractmethod
+    def get(actor_id: UUID, project_id: UUID) -> ProjectDetails | None:
+        """get project details within actor scope"""
 
 
 class ProjectMembershipRepository(ABC, metaclass=RepositoryExceptionWrapper):

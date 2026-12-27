@@ -1,8 +1,10 @@
 from collections.abc import Collection
 from projects.infrastructure import models
+from projects.application import read_models
 from projects.domain import entities
 from projects.application.interfaces import (
     ProjectAttachmentRepository,
+    ProjectDetailsRepository,
     ProjectMembershipInviteRepository,
     ProjectMembershipRepository,
     TaskRepository,
@@ -80,6 +82,52 @@ class DjangoProjectRepository(ProjectRepository):
             deadline=model.deadline,
             created_at=model.created_at,
             attachments=entity_attachments,
+        )
+
+
+class DjangoProjectDetailsRepository(ProjectDetailsRepository):
+    @staticmethod
+    def get(actor_id: UUID, project_id: UUID) -> read_models.ProjectDetails | None:  # type: ignore
+        """get project details within actor scope"""
+
+        project = (
+            models.Project.objects.filter(
+                id=project_id,
+                members__user_id=actor_id,
+            )
+            .prefetch_related("attachments", "members__user")
+            .first()
+        )
+
+        if project is None:
+            return None
+
+        attachments = [
+            read_models.ProjectDetailsAttachment(
+                id=attachment.id,
+                name=attachment.file_name,
+                size=attachment.content_size,
+            )
+            for attachment in project.attachments.all()  # type: ignore
+        ]
+        members = [
+            read_models.ProjectMember(
+                first_name=membership.user.first_name,
+                last_name=membership.user.surname,
+            )
+            for membership in project.members.all()  # type: ignore
+        ]
+        total_tasks = project.tasks.count()  # type: ignore
+        completed_tasks = project.tasks.filter(  # type: ignore
+            status=TaskStatus.COMPLETED.value
+        ).count()
+
+        return read_models.ProjectDetails(
+            name=project.name,
+            attachments=attachments,
+            members=members,
+            completed_tasks=completed_tasks,
+            total_tasks=total_tasks,
         )
 
 
