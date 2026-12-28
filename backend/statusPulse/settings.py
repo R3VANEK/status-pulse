@@ -149,7 +149,7 @@ AUTH_PASSWORD_VALIDATORS = [
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "accounts.infrastructure.authentication.CookieJWTAuthentication",
     ),
     "EXCEPTION_HANDLER": "statusPulse.exceptions.custom_exception_handler",
     # 'DEFAULT_PERMISSION_CLASSES': [
@@ -167,6 +167,7 @@ CORS_ALLOWED_ORIGINS = [
     )
     if origin.strip()
 ]
+CORS_ALLOW_CREDENTIALS = True
 
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@admin.pl")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin")
@@ -230,6 +231,16 @@ SIMPLE_JWT = {
     # Expected header format: "Authorization: Bearer <token>".
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
+
+JWT_ACCESS_COOKIE_NAME = "access_token"
+JWT_REFRESH_COOKIE_NAME = "refresh_token"
+JWT_COOKIE_SECURE = (
+    os.environ.get(
+        "JWT_COOKIE_SECURE", str(os.environ.get("DEBUG", "false").lower() != "true")
+    ).lower()
+    == "true"
+)
+JWT_COOKIE_SAMESITE = os.environ.get("JWT_COOKIE_SAMESITE", "Lax")
 
 
 # s3

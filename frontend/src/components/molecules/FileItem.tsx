@@ -1,20 +1,25 @@
 import type { ProjectFile } from "../../types/project";
 import { formatFileSize } from "../../utils/format";
+import { API_BASE_URL } from "../../api/consts";
 
 type FileItemProps = {
   file: ProjectFile;
+  projectId: string;
 };
 
-export function FileItem({ file }: FileItemProps) {
+export function FileItem({ file, projectId }: FileItemProps) {
   return (
     <li className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <p className="text-fg truncate text-sm font-semibold">{file.name}</p>
         <p className="text-fg-muted mt-1.5 text-xs">
           {formatFileSize(file.sizeBytes)} ·{" "}
-          <button type="button" className="hover:text-primary">
+          <a
+            href={`${API_BASE_URL}/projects/${projectId}/attachments/${file.id}`}
+            className="hover:text-primary"
+          >
             Download
-          </button>
+          </a>
         </p>
       </div>
       <button

@@ -1,7 +1,10 @@
 from django.test import SimpleTestCase
 
 from accounts.application.interfaces import TokenPair
-from accounts.application.use_cases.register_user import Command, UseCase
+from accounts.application.use_cases.register_user import (
+    Command,
+    UseCase,
+)
 from accounts.domain.exceptions import (
     EmailAlreadyTakenException,
     InvalidEmailException,

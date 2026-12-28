@@ -18,12 +18,20 @@ class UserRepository(ABC):
         """Check whether a user with this email is already registered."""
 
     @abstractmethod
-    def create(self, email: Email, password: str) -> User:
+    def create(
+        self,
+        email: Email,
+        password: str,
+        username: str | None = None,
+        first_name: str = "",
+        surname: str = "",
+        phone_number: str | None = None,
+    ) -> User:
         """Persist a new user. Raises EmailAlreadyTakenException if the email is in use."""
 
     @abstractmethod
-    def get_by_credentials(self, email: Email, password: str) -> User | None:
-        """Return the user if email and password match, otherwise None."""
+    def get_by_credentials(self, identifier: str, password: str) -> User | None:
+        """Return the user if username/email and password match, otherwise None."""
 
     @abstractmethod
     def get_by_email(self, email: Email) -> User | None:

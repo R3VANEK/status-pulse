@@ -1,14 +1,16 @@
 import logging
 from typing import Any
 
+from django.conf import settings
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
 
-from accounts.application.interfaces import TokenPair
 from accounts.application.use_cases import (
     log_in_user,
     refresh_tokens,
@@ -18,19 +20,17 @@ from accounts.infrastructure.password_policy import DjangoPasswordPolicy
 from accounts.infrastructure.repositories import DjangoUserRepository
 from accounts.infrastructure.token_service import SimpleJwtTokenService
 from accounts.presentation.serializers import (
+    AuthStatusSerializer,
     CredentialsSerializer,
+    LoginSerializer,
     RefreshSerializer,
-    TokenPairSerializer,
 )
+from accounts.presentation.utils import clear_auth_cookies, session_response
 
 logger = logging.getLogger(__name__)
 
 INVALID_REQUEST_DETAILS = "Invalid request data."
 UNEXPECTED_ERROR_DETAILS = "Something went wrong. Please try again later."
-
-
-def _tokens_response(tokens: TokenPair, status_code: int) -> Response:
-    return Response(TokenPairSerializer(tokens).data, status=status_code)
 
 
 def _error_response(
@@ -76,20 +76,22 @@ class RegistrationView(PublicAPIView):
         command = register_user.Command(
             email=serializer.validated_data["email"],
             password=serializer.validated_data["password"],
+            username=serializer.validated_data.get("username"),
+            first_name=serializer.validated_data.get("firstName", ""),
+            surname=serializer.validated_data.get("surname", ""),
+            phone_number=serializer.validated_data.get("phoneNumber") or None,
         )
 
         tokens = use_case.execute(command)
 
-        return Response(
-            TokenPairSerializer(tokens).data, status=status.HTTP_201_CREATED
-        )
+        return session_response(tokens, status.HTTP_201_CREATED)
 
 
 class LoginView(PublicAPIView):
-    @extend_schema(request=CredentialsSerializer, responses={200: TokenPairSerializer})
+    @extend_schema(request=LoginSerializer, responses={200: AuthStatusSerializer})
     def post(self, request: Request) -> Response:
 
-        serializer = CredentialsSerializer(data=request.data)
+        serializer = LoginSerializer(data=request.data)
 
         if not serializer.is_valid():
             return Response(
@@ -101,20 +103,27 @@ class LoginView(PublicAPIView):
             users=DjangoUserRepository(), tokens=SimpleJwtTokenService()
         )
         command = log_in_user.Command(
-            email=serializer.validated_data["email"],
+            identifier=serializer.validated_data["identifier"],
             password=serializer.validated_data["password"],
         )
 
         tokens = use_case.execute(command)
 
-        return Response(TokenPairSerializer(tokens).data, status=status.HTTP_200_OK)
+        return session_response(tokens, status.HTTP_200_OK)
 
 
 class RefreshView(PublicAPIView):
-    @extend_schema(request=RefreshSerializer, responses={200: TokenPairSerializer})
+    @extend_schema(request=RefreshSerializer, responses={200: AuthStatusSerializer})
     def post(self, request: Request) -> Response:
 
-        serializer = RefreshSerializer(data=request.data)
+        refresh_token = request.data.get("refresh") or request.COOKIES.get(
+            settings.JWT_REFRESH_COOKIE_NAME
+        )
+        if not refresh_token:
+            return _error_response(
+                "Token is invalid or expired.", status.HTTP_401_UNAUTHORIZED
+            )
+        serializer = RefreshSerializer(data={"refresh": refresh_token})
 
         if not serializer.is_valid():
             return Response(
@@ -129,4 +138,32 @@ class RefreshView(PublicAPIView):
 
         tokens = use_case.execute(command)
 
-        return Response(TokenPairSerializer(tokens).data, status=status.HTTP_200_OK)
+        return session_response(tokens, status.HTTP_200_OK)
+
+
+class CurrentUserView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request: Request) -> Response:
+        user = request.user
+        return Response(
+            {
+                "id": str(user.pk),
+                "username": user.username,
+                "firstName": user.first_name,
+                "surname": user.surname,
+                "email": user.email,
+                "phoneNumber": user.phone_number,
+            }
+        )
+
+
+class LogoutView(PublicAPIView):
+    def post(self, request: Request) -> Response:
+        refresh_token = request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
+        if refresh_token:
+            try:
+                RefreshToken(refresh_token).blacklist()
+            except TokenError:
+                pass
+        return clear_auth_cookies(Response(status=status.HTTP_204_NO_CONTENT))

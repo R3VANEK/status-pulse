@@ -83,6 +83,8 @@ class ProjectDetailsEndpointTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["name"], "Team project")
+        self.assertEqual(response.data["description"], self.project.description)
+        self.assertEqual(response.data["status"], self.project.status)
         self.assertEqual(response.data["completed_tasks"], 2)
         self.assertEqual(response.data["total_tasks"], 4)
 
