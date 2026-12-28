@@ -1,6 +1,9 @@
 from django.test import SimpleTestCase
 
-from accounts.application.use_cases.refresh_tokens import Command, UseCase
+from accounts.application.use_cases.refresh_tokens import (
+    Command,
+    UseCase,
+)
 from accounts.domain.entities import User
 from accounts.domain.exceptions import InvalidTokenException
 from accounts.domain.value_objects import Email
