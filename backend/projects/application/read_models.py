@@ -18,6 +18,8 @@ class ProjectMember:
 @dataclass(frozen=True, slots=True)
 class ProjectDetails:
     name: str
+    description: str | None
+    status: str
     attachments: list[ProjectDetailsAttachment]
     members: list[ProjectMember]
     completed_tasks: int

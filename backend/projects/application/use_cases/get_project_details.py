@@ -23,6 +23,8 @@ class Command(BaseCommand):
 @dataclass(frozen=True, slots=True)
 class ResponseDTO(BaseResponseDTO):
     name: str
+    description: str | None
+    status: str
     attachments: list[ProjectDetailsAttachment]
     members: list[ProjectMember]
     completed_tasks: int
@@ -47,6 +49,8 @@ class UseCase(BaseUseCase):
 
         return ResponseDTO(
             name=project.name,
+            description=project.description,
+            status=project.status,
             attachments=project.attachments,
             members=project.members,
             completed_tasks=project.completed_tasks,

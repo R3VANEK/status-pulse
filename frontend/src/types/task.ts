@@ -1,5 +1,7 @@
 export type TaskStatus = "todo" | "in_progress" | "done";
 
+export const PROJECT_TASK_PAGE_SIZE = 4;
+
 export type Task = {
   id: string;
   title: string;

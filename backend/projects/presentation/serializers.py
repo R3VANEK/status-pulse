@@ -58,6 +58,8 @@ class ProjectDetailsResponseSerializer(serializers.Serializer):
     """Project details returned by the project details endpoint."""
 
     name = serializers.CharField()
+    description = serializers.CharField(allow_null=True)
+    status = serializers.CharField()
     attachments = ProjectDetailsAttachmentResponseSerializer(many=True)
     members = ProjectMemberResponseSerializer(many=True)
     completed_tasks = serializers.IntegerField()
@@ -90,6 +92,7 @@ class TaskResponseSerializer(serializers.Serializer):
     status = serializers.SerializerMethodField()
     deadline = serializers.DateTimeField()
     assigned_to = serializers.SerializerMethodField()
+    assigned_to_name = serializers.SerializerMethodField()
     created_by = serializers.SerializerMethodField()
     created_at = serializers.DateTimeField()
 
@@ -100,6 +103,16 @@ class TaskResponseSerializer(serializers.Serializer):
         user = getattr(task, "assigned_to", None)
         user_id: UUID | None = getattr(user, "id", None)
         return str(user_id) if user_id is not None else None
+
+    def get_assigned_to_name(self, task: object) -> str | None:
+        user = getattr(task, "assigned_to", None)
+        if user is None:
+            return None
+
+        first_name = getattr(user, "first_name", "")
+        surname = getattr(user, "surname", "")
+        display_name = f"{first_name} {surname}".strip()
+        return display_name or getattr(user, "username", None)
 
     def get_created_by(self, task: object) -> str | None:
         user = getattr(task, "created_by", None)

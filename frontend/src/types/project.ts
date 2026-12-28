@@ -11,6 +11,21 @@ export type Project = {
   tasksTotal: number;
 };
 
+export type ProjectMember = {
+  firstName: string;
+  lastName: string;
+};
+
+export type ProjectDetails = {
+  name: string;
+  description: string | null;
+  status: ProjectStatus;
+  members: ProjectMember[];
+  completedTasks: number;
+  totalTasks: number;
+  attachments: ProjectFile[];
+};
+
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
   planned: "Planned",
   in_progress: "In progress",

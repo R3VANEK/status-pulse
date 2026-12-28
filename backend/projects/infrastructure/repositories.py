@@ -124,6 +124,8 @@ class DjangoProjectDetailsRepository(ProjectDetailsRepository):
 
         return read_models.ProjectDetails(
             name=project.name,
+            description=project.description,
+            status=project.status,
             attachments=attachments,
             members=members,
             completed_tasks=completed_tasks,

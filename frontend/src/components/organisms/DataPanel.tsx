@@ -18,6 +18,10 @@ type DataPanelProps = {
   searchPlaceholder: string;
   filters?: DataPanelFilter[];
   onFiltersChange?: (values: DataPanelFilterValues) => void;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+  currentPage?: number;
+  onPageChange?: (page: number) => void;
   shownCount: number;
   total: number;
   pageSize: number;
@@ -31,6 +35,10 @@ export function DataPanel({
   searchPlaceholder,
   filters = [],
   onFiltersChange,
+  searchValue = "",
+  onSearchChange,
+  currentPage = 1,
+  onPageChange,
   shownCount,
   total,
   pageSize,
@@ -60,6 +68,8 @@ export function DataPanel({
         <SearchInput
           placeholder={searchPlaceholder}
           aria-label={searchLabel}
+          value={searchValue}
+          onChange={(event) => onSearchChange?.(event.currentTarget.value)}
           className="w-full max-w-112.5"
         />
         {filters.map((filter) => (
@@ -80,9 +90,15 @@ export function DataPanel({
 
       <div className="mt-4 flex items-center justify-between gap-4">
         <p className="text-fg-muted text-xs">
-          Showing 1–{shownCount} of {total}
+          Showing {total === 0 ? 0 : (currentPage - 1) * pageSize + 1}–
+          {Math.min(total, (currentPage - 1) * pageSize + shownCount)} of{" "}
+          {total}
         </p>
-        <Pagination currentPage={1} totalPages={totalPages} />
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+        />
       </div>
     </section>
   );

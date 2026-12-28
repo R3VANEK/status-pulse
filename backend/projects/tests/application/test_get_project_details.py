@@ -29,6 +29,8 @@ class GetProjectDetailsUseCaseTests(SimpleTestCase):
     def test_returns_project_details(self) -> None:
         FakeProjectDetailsRepository.details = ProjectDetails(
             name="Project",
+            description="Project description",
+            status="in_progress",
             attachments=[
                 ProjectDetailsAttachment(id=uuid4(), name="file.txt", size=10)
             ],
