@@ -5,13 +5,9 @@ import { ApplicationLayout } from "../../components/organisms/ApplicationLayout"
 
 export const Route = createFileRoute("/projects/")({
   beforeLoad: loginRequired,
-  component: ProjectsIndexRoute,
-});
-
-function ProjectsIndexRoute() {
-  return (
+  component: () => (
     <ApplicationLayout>
       <ProjectsPage />
     </ApplicationLayout>
-  );
-}
+  ),
+});

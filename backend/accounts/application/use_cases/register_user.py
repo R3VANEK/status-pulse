@@ -24,7 +24,7 @@ class Command(BaseCommand):
     phone_number: str | None = None
 
 
-class RegisterUserUseCase(BaseUseCase):
+class UseCase(BaseUseCase):
     def __init__(
         self,
         users: UserRepository,

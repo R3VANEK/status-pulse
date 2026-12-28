@@ -1,8 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
 import { logout } from "../../api/auth";
-import { Button } from "./Button";
 
-export function LogoutButton() {
+type LogoutButtonProps = {
+  onLogout: () => void;
+};
+
+export function LogoutButton({ onLogout }: LogoutButtonProps) {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -11,13 +14,19 @@ export function LogoutButton() {
     } catch (error) {
       console.error("Could not log out:", error);
     } finally {
+      onLogout();
       await navigate({ to: "/login" });
     }
   };
 
   return (
-    <Button variant="secondary" onClick={handleLogout}>
-      Wyloguj się
-    </Button>
+    <button
+      type="button"
+      role="menuitem"
+      onClick={handleLogout}
+      className="text-fg hover:bg-primary-soft block w-full px-3 py-2 text-left text-sm"
+    >
+      Logout
+    </button>
   );
 }

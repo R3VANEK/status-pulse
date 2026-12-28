@@ -3,7 +3,7 @@ from django.test import SimpleTestCase
 from accounts.application.interfaces import TokenPair
 from accounts.application.use_cases.log_in_user import (
     Command,
-    LoginUserUseCase,
+    UseCase,
 )
 from accounts.domain.exceptions import InvalidCredentialsException
 from accounts.domain.value_objects import Email
@@ -14,7 +14,7 @@ class LoginUserTests(SimpleTestCase):
     def setUp(self) -> None:
         self.users = InMemoryUserRepository()
         self.users.create(Email("jan@example.com"), "s3cret-pass")
-        self.use_case = LoginUserUseCase(users=self.users, tokens=FakeTokenService())
+        self.use_case = UseCase(users=self.users, tokens=FakeTokenService())
 
     def test_returns_tokens_for_valid_credentials(self) -> None:
         tokens = self.use_case.execute(

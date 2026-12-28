@@ -14,7 +14,7 @@ class Command(BaseCommand):
     password: str
 
 
-class LoginUserUseCase(BaseUseCase):
+class UseCase(BaseUseCase):
     def __init__(self, users: UserRepository, tokens: TokenService) -> None:
         self._users = users
         self._tokens = tokens

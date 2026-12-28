@@ -11,7 +11,6 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from accounts.application.interfaces import TokenPair
 from accounts.application.use_cases import (
     log_in_user,
     refresh_tokens,
@@ -26,53 +25,12 @@ from accounts.presentation.serializers import (
     LoginSerializer,
     RefreshSerializer,
 )
+from accounts.presentation.utils import clear_auth_cookies, session_response
 
 logger = logging.getLogger(__name__)
 
 INVALID_REQUEST_DETAILS = "Invalid request data."
 UNEXPECTED_ERROR_DETAILS = "Something went wrong. Please try again later."
-
-
-def _session_response(tokens: TokenPair, status_code: int) -> Response:
-    response = Response({"authenticated": True}, status=status_code)
-    _set_auth_cookies(response, tokens)
-    return response
-
-
-def _set_auth_cookies(response: Response, tokens: TokenPair) -> None:
-    cookie_options = {
-        "httponly": True,
-        "secure": settings.JWT_COOKIE_SECURE,
-        "samesite": settings.JWT_COOKIE_SAMESITE,
-    }
-    response.set_cookie(
-        settings.JWT_ACCESS_COOKIE_NAME,
-        tokens.access,
-        max_age=int(settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"].total_seconds()),
-        path="/",
-        **cookie_options,
-    )
-    response.set_cookie(
-        settings.JWT_REFRESH_COOKIE_NAME,
-        tokens.refresh,
-        max_age=int(settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds()),
-        path="/api/auth/",
-        **cookie_options,
-    )
-
-
-def _clear_auth_cookies(response: Response) -> Response:
-    response.delete_cookie(
-        settings.JWT_ACCESS_COOKIE_NAME,
-        path="/",
-        samesite=settings.JWT_COOKIE_SAMESITE,
-    )
-    response.delete_cookie(
-        settings.JWT_REFRESH_COOKIE_NAME,
-        path="/api/auth/",
-        samesite=settings.JWT_COOKIE_SAMESITE,
-    )
-    return response
 
 
 def _error_response(
@@ -110,7 +68,7 @@ class RegistrationView(PublicAPIView):
                 data={"details": serializer.error_messages},
             )
 
-        use_case = register_user.RegisterUserUseCase(
+        use_case = register_user.UseCase(
             users=DjangoUserRepository(),
             password_policy=DjangoPasswordPolicy(),
             tokens=SimpleJwtTokenService(),
@@ -126,7 +84,7 @@ class RegistrationView(PublicAPIView):
 
         tokens = use_case.execute(command)
 
-        return _session_response(tokens, status.HTTP_201_CREATED)
+        return session_response(tokens, status.HTTP_201_CREATED)
 
 
 class LoginView(PublicAPIView):
@@ -141,7 +99,7 @@ class LoginView(PublicAPIView):
                 data={"details": serializer.error_messages},
             )
 
-        use_case = log_in_user.LoginUserUseCase(
+        use_case = log_in_user.UseCase(
             users=DjangoUserRepository(), tokens=SimpleJwtTokenService()
         )
         command = log_in_user.Command(
@@ -151,7 +109,7 @@ class LoginView(PublicAPIView):
 
         tokens = use_case.execute(command)
 
-        return _session_response(tokens, status.HTTP_200_OK)
+        return session_response(tokens, status.HTTP_200_OK)
 
 
 class RefreshView(PublicAPIView):
@@ -173,14 +131,14 @@ class RefreshView(PublicAPIView):
                 data={"details": serializer.error_messages},
             )
 
-        use_case = refresh_tokens.RefreshTokensUseCase(tokens=SimpleJwtTokenService())
+        use_case = refresh_tokens.UseCase(tokens=SimpleJwtTokenService())
         command = refresh_tokens.Command(
             refresh_token=serializer.validated_data["refresh"]
         )
 
         tokens = use_case.execute(command)
 
-        return _session_response(tokens, status.HTTP_200_OK)
+        return session_response(tokens, status.HTTP_200_OK)
 
 
 class CurrentUserView(APIView):
@@ -208,4 +166,4 @@ class LogoutView(PublicAPIView):
                 RefreshToken(refresh_token).blacklist()
             except TokenError:
                 pass
-        return _clear_auth_cookies(Response(status=status.HTTP_204_NO_CONTENT))
+        return clear_auth_cookies(Response(status=status.HTTP_204_NO_CONTENT))

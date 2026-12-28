@@ -9,7 +9,7 @@ from accounts.infrastructure.factories import UserFactory
 
 URL = "/api/auth/login"
 PAYLOAD = {"email": "jan@example.com", "password": "Very-Strong-Pass-1"}
-USE_CASE = "accounts.presentation.views.log_in_user.LoginUserUseCase.execute"
+USE_CASE = "accounts.presentation.views.log_in_user.UseCase.execute"
 
 
 class LoginEndpointTests(APITestCase):

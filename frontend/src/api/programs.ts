@@ -1,12 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
+import { API_BASE_URL } from "./consts";
 
 export type Program = {
   id: string;
   text: string;
 };
-
-const API_BASE_URL: string =
-  import.meta.env.VITE_API_URL ?? "http://localhost:8009/api";
 
 export class ApiError extends Error {
   readonly status: number;

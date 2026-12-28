@@ -1,4 +1,5 @@
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
+import { API_BASE_URL } from "./consts";
 
 export type AuthUser = {
   id: string;
@@ -19,7 +20,7 @@ export type RegistrationData = {
 };
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:8009/api",
+  baseURL: API_BASE_URL,
   withCredentials: true,
 });
 

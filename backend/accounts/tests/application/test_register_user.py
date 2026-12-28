@@ -3,7 +3,7 @@ from django.test import SimpleTestCase
 from accounts.application.interfaces import TokenPair
 from accounts.application.use_cases.register_user import (
     Command,
-    RegisterUserUseCase,
+    UseCase,
 )
 from accounts.domain.exceptions import (
     EmailAlreadyTakenException,
@@ -20,7 +20,7 @@ from accounts.tests.application.fakes import (
 class RegisterUserTests(SimpleTestCase):
     def setUp(self) -> None:
         self.users = InMemoryUserRepository()
-        self.use_case = RegisterUserUseCase(
+        self.use_case = UseCase(
             users=self.users,
             password_policy=MinLengthPasswordPolicy(),
             tokens=FakeTokenService(),

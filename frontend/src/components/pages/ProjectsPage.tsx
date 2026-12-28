@@ -2,7 +2,6 @@ import { useState } from "react";
 import { MOCK_PROJECTS, MOCK_PROJECTS_TOTAL } from "../../mocks/projects";
 import type { NewProjectInput } from "../../types/project";
 import { Button } from "../atoms/Button";
-import { LogoutButton } from "../atoms/LogoutButton";
 import { SearchInput } from "../atoms/SearchInput";
 import { ProjectCard } from "../molecules/ProjectCard";
 import { Modal } from "../organisms/Modal";
@@ -33,15 +32,12 @@ export function ProjectsPage() {
             </span>
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <LogoutButton />
-          <Button
-            className="w-full md:w-auto"
-            onClick={() => setIsNewProjectOpen(true)}
-          >
-            + New project
-          </Button>
-        </div>
+        <Button
+          className="w-full md:w-auto"
+          onClick={() => setIsNewProjectOpen(true)}
+        >
+          + New project
+        </Button>
       </header>
 
       <div className="hidden md:block">
